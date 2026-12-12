@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { askAI, isConfigured, providerLabel } from '../lib/ai'
+import { AI_YOK, askAI, isConfigured, providerLabel } from '../lib/ai'
 import { egitimAdi } from '../lib/eligibility'
 import { AiButton, ErrorBox, SparkleIcon } from './ui'
 
@@ -11,7 +11,7 @@ const ONERILER = [
 ]
 
 // Profil ve ilanları bağlam olarak alan sohbet asistanı.
-export default function Assistant({ ai, profil, sonuclar, onAyarlar }) {
+export default function Assistant({ ai, profil, sonuclar }) {
   const [mesajlar, setMesajlar] = useState([])
   const [girdi, setGirdi] = useState('')
   const [yukleniyor, setYukleniyor] = useState(false)
@@ -32,9 +32,10 @@ ADAY PROFİLİ:
 
 KAYITLI İLANLAR VE UYGULAMANIN HESAPLADIĞI UYGUNLUK:
 ${sonuclar
+  .slice(0, 40)
   .map(
     ({ ilan, sonuc }, i) =>
-      `${i + 1}. ${ilan.kadro} — ${ilan.kurum} (${ilan.il || '-'}), son başvuru ${ilan.sonBasvuru || '-'}: ${sonuc.genel} (%${sonuc.puan}). ` +
+      `${i + 1}. ${ilan.baslik || ilan.kadro} — ${ilan.kurum} (${ilan.il || '-'}), son başvuru ${ilan.sonBasvuru || '-'}: ${sonuc.genel} (%${sonuc.puan}). ` +
       sonuc.kontroller.filter((k) => k.durum !== 'uygun').map((k) => `${k.baslik}: ${k.aciklama}`).join('; ')
   )
   .join('\n') || 'Kayıtlı ilan yok.'}`
@@ -42,7 +43,7 @@ ${sonuclar
   async function gonder(metin) {
     const soru = (metin ?? girdi).trim()
     if (!soru || yukleniyor) return
-    if (!isConfigured(ai)) return onAyarlar()
+    if (!isConfigured()) return setHata(AI_YOK)
     const yeni = [...mesajlar, { role: 'user', content: soru }]
     setMesajlar(yeni)
     setGirdi('')
@@ -70,7 +71,7 @@ ${sonuclar
             <div className="text-xs text-white/80">Profilini ve {sonuclar.length} ilanı biliyor</div>
           </div>
         </div>
-        <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-xs">{isConfigured(ai) ? providerLabel(ai) : 'AI ayarlı değil'}</span>
+        <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-xs">{isConfigured() ? providerLabel() : 'AI kapalı'}</span>
       </div>
 
       <div className="flex-1 space-y-4 overflow-y-auto bg-gradient-to-b from-violet-50/50 to-white p-5">

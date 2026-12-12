@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { analyzeListing } from '../lib/prompts'
 import { EGITIM_SEVIYELERI, KPSS_TURLERI } from '../lib/eligibility'
-import { isConfigured } from '../lib/ai'
+import { AI_YOK, isConfigured } from '../lib/ai'
 import { ORNEK_ILAN_METNI } from '../data/sampleListings'
 import { AiButton, AiThinking, ErrorBox, SparkleIcon } from './ui'
 
@@ -10,7 +10,7 @@ const BOS = {
   kpssTuru: 'P93', minPuan: '', yasSiniri: '', sonBasvuru: '', ozet: '', kaynakUrl: '',
 }
 
-export default function AddListing({ ai, onEkle, onAyarlar }) {
+export default function AddListing({ ai, onEkle }) {
   const [metin, setMetin] = useState('')
   const [form, setForm] = useState(BOS)
   const [aiIle, setAiIle] = useState(false)
@@ -20,7 +20,7 @@ export default function AddListing({ ai, onEkle, onAyarlar }) {
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
 
   async function analizEt() {
-    if (!isConfigured(ai)) return onAyarlar()
+    if (!isConfigured()) return setHata(AI_YOK)
     setYukleniyor(true)
     setHata('')
     try {

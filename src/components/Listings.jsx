@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { explainMatch } from '../lib/prompts'
 import { egitimAdi } from '../lib/eligibility'
-import { isConfigured, providerLabel } from '../lib/ai'
+import { AI_YOK, isConfigured, providerLabel } from '../lib/ai'
 import { AiButton, AiResult, AiThinking, Dot, ErrorBox, StatusBadge } from './ui'
 
 const FILTRELER = [
@@ -11,19 +11,32 @@ const FILTRELER = [
   { id: 'uygun-degil', ad: 'Uygun değil' },
 ]
 
-export default function Listings({ sonuclar, profil, ai, onSil, onOrnekleriYukle, onAyarlar }) {
+export default function Listings({ sonuclar, profil, ai, onSil, veri, onGizliSifirla }) {
   const [filtre, setFiltre] = useState('hepsi')
   const [ara, setAra] = useState('')
+  const [adet, setAdet] = useState(20)
 
   const sayilar = sonuclar.reduce((acc, s) => ({ ...acc, [s.sonuc.genel]: (acc[s.sonuc.genel] || 0) + 1 }), {})
   const gorunen = sonuclar.filter(
     ({ ilan, sonuc }) =>
       (filtre === 'hepsi' || sonuc.genel === filtre) &&
-      `${ilan.kurum} ${ilan.kadro} ${ilan.il}`.toLocaleLowerCase('tr').includes(ara.toLocaleLowerCase('tr'))
+      `${ilan.kurum} ${ilan.baslik || ''} ${ilan.kadro} ${ilan.il}`.toLocaleLowerCase('tr').includes(ara.toLocaleLowerCase('tr'))
   )
 
   return (
     <div className="space-y-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-200 pb-3">
+        <p className="mono-label text-slate-500">
+          {veri.durum === 'hazir' && <>Kaynak: kamuilan.sbb.gov.tr · Son 30 gün · {veri.ilanlar.length} ilan</>}
+          {veri.durum === 'yukleniyor' && 'Güncel ilanlar yükleniyor…'}
+          {(veri.durum === 'hata' || veri.durum === 'bos') && 'Güncel ilan verisi henüz yok — örnek ilanlar gösteriliyor'}
+        </p>
+        {veri.guncelleme && (
+          <p className="mono-label text-slate-400">
+            Son güncelleme: {new Date(veri.guncelleme).toLocaleString('tr-TR', { dateStyle: 'medium', timeStyle: 'short' })}
+          </p>
+        )}
+      </div>
       <div className="grid grid-cols-3 gap-3">
         <Stat ad="Uygun" sayi={sayilar.uygun || 0} renk="text-emerald-600" />
         <Stat ad="Kontrol et" sayi={sayilar['kontrol-et'] || 0} renk="text-amber-600" />
@@ -47,18 +60,24 @@ export default function Listings({ sonuclar, profil, ai, onSil, onOrnekleriYukle
         </div>
       </div>
 
-      {!sonuclar.length && (
-        <div className="card text-center text-sm text-slate-500">
-          Henüz ilan yok.{' '}
-          <button className="font-medium text-brand-700 underline" onClick={onOrnekleriYukle}>
-            Örnek ilanları yükle
-          </button>
-        </div>
+      {!gorunen.length && veri.durum !== 'yukleniyor' && (
+        <div className="card text-center text-sm text-slate-500">Bu filtreye uyan ilan yok.</div>
       )}
 
-      {gorunen.map(({ ilan, sonuc }) => (
-        <ListingCard key={ilan.id} ilan={ilan} sonuc={sonuc} profil={profil} ai={ai} onSil={onSil} onAyarlar={onAyarlar} />
+      {gorunen.slice(0, adet).map(({ ilan, sonuc }) => (
+        <ListingCard key={ilan.id} ilan={ilan} sonuc={sonuc} profil={profil} ai={ai} onSil={onSil} />
       ))}
+
+      <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+        {gorunen.length > adet && (
+          <button className="btn-ghost" onClick={() => setAdet((a) => a + 20)}>
+            Daha fazla göster ({gorunen.length - adet})
+          </button>
+        )}
+        {onGizliSifirla && (
+          <button className="btn text-slate-400 hover:text-slate-800" onClick={onGizliSifirla}>Gizlenen ilanları geri getir</button>
+        )}
+      </div>
     </div>
   )
 }
@@ -72,15 +91,15 @@ function Stat({ ad, sayi, renk }) {
   )
 }
 
-function ListingCard({ ilan, sonuc, profil, ai, onSil, onAyarlar }) {
+function ListingCard({ ilan, sonuc, profil, ai, onSil }) {
   const [acik, setAcik] = useState(false)
   const [yorum, setYorum] = useState('')
   const [yukleniyor, setYukleniyor] = useState(false)
   const [hata, setHata] = useState('')
 
   async function aiDegerlendir() {
-    if (!isConfigured(ai)) return onAyarlar()
     setAcik(true)
+    if (!isConfigured()) return setHata(AI_YOK)
     setYukleniyor(true)
     setHata('')
     try {
@@ -97,8 +116,9 @@ function ListingCard({ ilan, sonuc, profil, ai, onSil, onAyarlar }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h3>{ilan.kadro}</h3>
+            <h3>{ilan.baslik || ilan.kadro}</h3>
             <StatusBadge durum={sonuc.genel} />
+            {ilan.iptal && <span className="rounded bg-red-50 px-1.5 py-0.5 text-[10px] uppercase text-red-700">iptal</span>}
             {ilan.ornek && <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] uppercase text-slate-500">örnek</span>}
             {ilan.aiIle && <span className="rounded bg-violet-100 px-1.5 py-0.5 text-[10px] uppercase text-violet-700">AI ile eklendi</span>}
           </div>
@@ -117,6 +137,7 @@ function ListingCard({ ilan, sonuc, profil, ai, onSil, onAyarlar }) {
           <Etiket key={e}>{egitimAdi(e)}</Etiket>
         ))}
         {ilan.kpssTuru && <Etiket>{ilan.kpssTuru}{ilan.minPuan ? ` ≥ ${ilan.minPuan}` : ''}</Etiket>}
+        {ilan.yayin && <Etiket>Yayın: {new Date(ilan.yayin).toLocaleDateString('tr-TR')}</Etiket>}
         {ilan.sonBasvuru && <Etiket>Son: {new Date(ilan.sonBasvuru).toLocaleDateString('tr-TR')}</Etiket>}
       </div>
 
@@ -127,8 +148,13 @@ function ListingCard({ ilan, sonuc, profil, ai, onSil, onAyarlar }) {
         <AiButton onClick={aiDegerlendir} loading={yukleniyor}>
           {yorum ? 'Yeniden değerlendir' : 'AI ile değerlendir'}
         </AiButton>
+        {ilan.kaynakUrl && (
+          <a className="btn-ghost" href={ilan.kaynakUrl} target="_blank" rel="noopener noreferrer">
+            Resmî ilan ↗
+          </a>
+        )}
         <button className="btn ml-auto text-slate-400 hover:text-red-600" onClick={() => onSil(ilan.id)}>
-          Sil
+          {ilan.kaynak ? 'Gizle' : 'Sil'}
         </button>
       </div>
 
@@ -147,7 +173,7 @@ function ListingCard({ ilan, sonuc, profil, ai, onSil, onAyarlar }) {
           <div>
             {yukleniyor && <AiThinking text="İlan profilinle karşılaştırılıyor…" />}
             {!yukleniyor && hata && <ErrorBox>{hata}</ErrorBox>}
-            {!yukleniyor && !hata && yorum && <AiResult footer={providerLabel(ai)}>{yorum}</AiResult>}
+            {!yukleniyor && !hata && yorum && <AiResult footer={providerLabel()}>{yorum}</AiResult>}
             {!yukleniyor && !hata && !yorum && (
               <div className="flex h-full items-center justify-center rounded-xl border border-dashed border-violet-200 p-4 text-center text-sm text-violet-500">
                 "AI ile değerlendir"e bas; yapay zeka bu ilanı profiline göre yorumlasın.
