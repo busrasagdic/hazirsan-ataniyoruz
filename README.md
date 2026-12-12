@@ -13,7 +13,8 @@ Kamu personel alım ilanlarını kişinin profiline (eğitim, bölüm, KPSS, ya�
 - **AI ile ilan ekleme:** İlan metni yapıştırılır; yapay zeka kurum, kadro, eğitim, bölüm, KPSS, yaş sınırı ve tarihi çıkarıp formu doldurur.
 - **AI değerlendirme:** Her ilan kartında "AI ile değerlendir" butonu, profil ile ilanı karşılaştırıp sade bir yorum yazar.
 - **AI Asistan:** Profili ve kayıtlı ilanları bilen sohbet asistanı ("Bana en uygun 3 ilan hangisi?").
-- **İki AI sağlayıcısı:** Google Gemini (API key) veya Ollama (yerel model). Ayarlar ekranından seçilir.
+- **Günlük resmî ilan verisi:** GitHub Actions her gün kamuilan.sbb.gov.tr'deki ilanları ve PDF'lerini toplar, Gemini ile şartları çıkarır; sitede yalnızca son 30 günün ilanları tutulur.
+- **Kullanım sınırı:** Her kullanıcı (tarayıcı) günde en fazla 10 yapay zekâ isteği gönderebilir.
 
 ## Kullanılan teknolojiler
 
@@ -22,7 +23,8 @@ Kamu personel alım ilanlarını kişinin profiline (eğitim, bölüm, KPSS, ya�
 | Arayüz | React 19 + Vite |
 | Stil | Tailwind CSS 4 |
 | Veri | LocalStorage (sunucu yok) |
-| Yapay zeka | Google Gemini API, Ollama |
+| Yapay zeka | Google Gemini API (gemini-3.5-flash-lite, otomatik model yedeği) |
+| Veri toplama | Python (requests, BeautifulSoup, pypdf) + GitHub Actions zamanlayıcı |
 | Yayın | GitHub Pages + GitHub Actions |
 
 ## Kurulum (lokalde çalıştırma)
@@ -54,18 +56,22 @@ GitHub Pages statik bir site olduğu için build sırasında koda giren key, yay
 - Key'i sadece **Generative Language API** ile sınırla.
 - Bu proje için ayrı bir key kullan; gerekirse yenile.
 
-Kullanıcılar isterse Ayarlar ekranından kendi key'lerini de girebilir (yerleşik key yerine kullanılır, sadece kendi tarayıcılarında saklanır).
 
-### Ollama kurulumu (isteğe bağlı)
 
-```bash
-ollama pull llama3.2
-# GitHub Pages sitesinin yerel Ollama'ya erişebilmesi için:
-launchctl setenv OLLAMA_ORIGINS "https://busrasagdic.github.io"   # macOS
-setx OLLAMA_ORIGINS "https://busrasagdic.github.io"               # Windows
-```
+## Günlük ilan toplama
 
-Ollama'yı yeniden başlat, uygulamada **Yapay Zeka Ayarları → Ollama** seç.
+`.github/workflows/deploy.yml` her gün 06:15'te (TR) `scraper/scrape.py` dosyasını çalıştırır:
+
+1. kamuilan.sbb.gov.tr ana sayfasındaki ilan akışını okur (kurum, başlık, yayın ve son başvuru tarihi).
+2. Son 30 günde yayımlanan **yeni** ilanların PDF'ini indirip metne çevirir.
+3. `GEMINI_API_KEY` ile eğitim, bölüm, KPSS türü, asgari puan, yaş sınırı ve kontenjanı çıkarır (Gemini yoksa basit kurallarla).
+4. `public/data/ilanlar.json` dosyasını günceller, 30 günden eski ilanları siler ve siteyi yeniden yayınlar.
+
+Toplama yalnızca zamanlanmış çalışmada veya Actions sekmesinden elle başlatılır; site ziyaretçileri tetikleyemez. Elle çalıştırmak için: **Actions → Topla ve yayınla → Run workflow**.
+
+## Kullanım sınırı
+
+Yapay zekâ özellikleri (ilan değerlendirme, metinden çıkarma, asistan) kullanıcı başına günde 10 istekle sınırlıdır. Statik sitede ziyaretçinin IP adresi görülemediği için sınır tarayıcıda tutulur; IP bazlı kesin sınır için sunucu tarafında bir proxy (ör. Supabase Edge Function) gerekir.
 
 ## Proje yapısı
 
@@ -77,14 +83,15 @@ src/
     AddListing.jsx         Metinden AI ile ilan çıkarma + form
     Assistant.jsx          AI sohbet asistanı
     Profile.jsx            Profil formu
-    Settings.jsx           Gemini / Ollama ayarları
     ui.jsx                 Ortak AI bileşenleri (buton, kart, yükleniyor)
   lib/
-    ai.js                  Gemini ve Ollama'yı tek arayüzle çağırır
+    ai.js                  Gemini çağrıları, model yedeği, günlük kullanım sınırı
     prompts.js             Yapay zeka istemleri
     eligibility.js         Kural tabanlı uygunluk kontrolü
     storage.js             LocalStorage yardımcıları
-  data/sampleListings.js   Kurgusal örnek ilanlar
+  data/sampleListings.js   Kurgusal örnek ilanlar (veri yoksa gösterilir)
+scraper/scrape.py          Günlük ilan toplayıcı
+public/data/ilanlar.json   Son 30 günün ilanları (otomatik güncellenir)
 ```
 
 ## Yapay zeka geliştirme sürecinde nasıl kullanıldı?
