@@ -1,33 +1,71 @@
-# main dalına her push'ta projeyi derler ve GitHub Pages'e yayınlar.
-# İlk seferde: Repo > Settings > Pages > Source = "GitHub Actions" seçilmeli.
-name: GitHub Pages'e yayınla
+# MemurOl: günlük ilan toplama + GitHub Pages yayını
+#  - Her gün 06:15 (Türkiye saati) kamuilan.sbb.gov.tr'deki ilanları toplar (sadece son 30 gün),
+#    yeni ilanların PDF'lerini Gemini ile özetler ve public/data/ilanlar.json'u günceller.
+#  - main dalına her push'ta ve elle çalıştırmada siteyi derleyip yayınlar.
+# İlk seferde: Settings > Pages > Source = "GitHub Actions" seçilmeli.
+name: Topla ve yayınla
 
 on:
+  schedule:
+    - cron: "15 3 * * *" # UTC 03:15 = TR 06:15
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      topla:
+        description: "İlanları şimdi topla"
+        type: boolean
+        default: true
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
-  build:
+  topla:
+    # Toplama sadece zamanlanmış çalışmada veya elle istendiğinde yapılır (kullanıcılar tetikleyemez).
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.topla)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: scraper/requirements.txt
+      - run: pip install -r scraper/requirements.txt
+      - name: İlanları topla
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python scraper/scrape.py
+      - name: Değişiklik varsa kaydet
+        run: |
+          git config user.name "memurol-bot"
+          git config user.email "memurol-bot@users.noreply.github.com"
+          git add public/data/ilanlar.json
+          git diff --cached --quiet || git commit -m "Günlük ilan verisi: $(date -u +%F)"
+          git push
+
+  build:
+    needs: topla
+    # Toplama atlansa da (push) derleme çalışsın; toplama hata verirse eski veriyle devam et.
+    if: always() && needs.topla.result != 'cancelled'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main # toplamanın yeni commit'ini al
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       # Repo > Settings > Secrets and variables > Actions > GEMINI_API_KEY
-      # Vite, VITE_ ile başlayan değişkenleri derleme sırasında koda gömer.
       - run: npm run build
         env:
           VITE_GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
