@@ -66,7 +66,7 @@ export default function AddListing({ ai, onEkle, onAyarlar }) {
           <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-violet-600 to-fuchsia-600 text-white">
             <SparkleIcon />
           </span>
-          <h2 className="font-semibold">İlan metnini yapıştır, AI doldursun</h2>
+          <h2>İlan metnini yapıştır, AI doldursun</h2>
         </div>
         <p className="mb-3 text-sm text-slate-600">
           kamuilan.sbb.gov.tr veya kurum sitesindeki ilan metnini kopyala. Yapay zeka eğitim, bölüm, KPSS, yaş ve tarih bilgilerini çıkarır.
@@ -98,7 +98,7 @@ export default function AddListing({ ai, onEkle, onAyarlar }) {
 
       {/* Sağ: elle düzenlenebilir form */}
       <form onSubmit={kaydet} className="card space-y-3">
-        <h2 className="font-semibold">İlan bilgileri</h2>
+        <h2>İlan bilgileri</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           <Alan ad="Kurum"><input required className="input" value={form.kurum} onChange={set('kurum')} /></Alan>
           <Alan ad="Kadro / Unvan"><input required className="input" value={form.kadro} onChange={set('kadro')} /></Alan>

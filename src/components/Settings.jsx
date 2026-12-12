@@ -116,7 +116,7 @@ function SaglayiciKart({ secili, onClick, baslik, aciklama, rozet }) {
         secili ? 'border-violet-400 bg-gradient-to-br from-violet-50 to-fuchsia-50 ring-2 ring-violet-200' : 'border-slate-200 bg-white hover:border-slate-300'
       }`}
     >
-      <div className="flex items-center gap-2 font-semibold">
+      <div className="flex items-center gap-2 font-serif text-2xl">
         <SparkleIcon className={`h-4 w-4 ${secili ? 'text-violet-600' : 'text-slate-400'}`} />
         {baslik}
       </div>

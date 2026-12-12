@@ -6,7 +6,7 @@ export default function Profile({ profil, onChange }) {
   return (
     <div className="card max-w-2xl space-y-4">
       <div>
-        <h2 className="font-semibold">Profilim</h2>
+        <h2>Profilim</h2>
         <p className="text-sm text-slate-500">Bilgiler sadece bu tarayıcıda saklanır, hiçbir sunucuya gönderilmez (AI değerlendirmesi hariç).</p>
       </div>
 

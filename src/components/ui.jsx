@@ -46,7 +46,7 @@ export function AiThinking({ text = 'Yapay zeka düşünüyor…' }) {
 export function AiResult({ title = 'Yapay zeka değerlendirmesi', children, footer }) {
   return (
     <div className="relative overflow-hidden rounded-xl border border-violet-200 bg-gradient-to-br from-violet-50 via-white to-fuchsia-50 p-4">
-      <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-violet-800">
+      <div className="mono-label mb-3 flex items-center gap-2 text-violet-700">
         <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-violet-600 to-fuchsia-600 text-white">
           <SparkleIcon className="h-3.5 w-3.5" />
         </span>

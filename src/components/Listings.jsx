@@ -66,8 +66,8 @@ export default function Listings({ sonuclar, profil, ai, onSil, onOrnekleriYukle
 function Stat({ ad, sayi, renk }) {
   return (
     <div className="card py-4">
-      <div className={`text-2xl font-bold ${renk}`}>{sayi}</div>
-      <div className="text-xs text-slate-500">{ad}</div>
+      <div className={`font-serif text-5xl leading-none ${renk}`}>{sayi}</div>
+      <div className="mono-label mt-2 text-slate-500">{ad}</div>
     </div>
   )
 }
@@ -97,7 +97,7 @@ function ListingCard({ ilan, sonuc, profil, ai, onSil, onAyarlar }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="font-semibold">{ilan.kadro}</h3>
+            <h3>{ilan.kadro}</h3>
             <StatusBadge durum={sonuc.genel} />
             {ilan.ornek && <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] uppercase text-slate-500">örnek</span>}
             {ilan.aiIle && <span className="rounded bg-violet-100 px-1.5 py-0.5 text-[10px] uppercase text-violet-700">AI ile eklendi</span>}

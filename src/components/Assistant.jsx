@@ -60,13 +60,13 @@ ${sonuclar
 
   return (
     <div className="flex h-[calc(100vh-13rem)] min-h-[28rem] flex-col overflow-hidden rounded-2xl border border-violet-200 bg-white shadow-sm">
-      <div className="flex items-center justify-between gap-3 border-b border-violet-100 bg-gradient-to-r from-violet-600 to-fuchsia-600 px-5 py-3 text-white">
+      <div className="flex items-center justify-between gap-3 border-b border-slate-900 bg-slate-900 px-5 py-3 text-slate-50">
         <div className="flex items-center gap-2">
           <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20">
             <SparkleIcon />
           </span>
           <div>
-            <div className="font-semibold leading-tight">MemurOl Asistan</div>
+            <div className="font-serif text-xl leading-tight">MemurOl <em>Asistan</em></div>
             <div className="text-xs text-white/80">Profilini ve {sonuclar.length} ilanı biliyor</div>
           </div>
         </div>
@@ -79,7 +79,7 @@ ${sonuclar
             <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-fuchsia-600 text-white shadow-lg shadow-violet-200">
               <SparkleIcon className="h-6 w-6" />
             </div>
-            <h2 className="font-semibold">Merhaba{profil.ad ? ` ${profil.ad}` : ''}! Ne sormak istersin?</h2>
+            <h2>Merhaba{profil.ad ? ` ${profil.ad}` : ''}! Ne sormak istersin?</h2>
             <p className="mt-1 text-sm text-slate-500">İlanlar, uygunluk ve başvuru hazırlığı hakkında sorabilirsin.</p>
             <div className="mt-4 grid gap-2">
               {ONERILER.map((o) => (
@@ -94,7 +94,7 @@ ${sonuclar
         {mesajlar.map((m, i) =>
           m.role === 'user' ? (
             <div key={i} className="flex justify-end">
-              <div className="max-w-[80%] rounded-2xl rounded-br-sm bg-slate-900 px-4 py-2 text-sm text-white">{m.content}</div>
+              <div className="max-w-[80%] rounded-2xl rounded-br-sm bg-slate-900 px-4 py-2 text-sm text-slate-50">{m.content}</div>
             </div>
           ) : (
             <div key={i} className="flex gap-2">
