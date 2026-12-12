@@ -1,6 +1,6 @@
 import { EGITIM_SEVIYELERI, KPSS_TURLERI } from '../lib/eligibility'
 
-export default function Profile({ profil, onChange }) {
+export default function Profile({ profil, onChange, uygunSayisi, onDevam }) {
   const set = (k) => (e) => onChange({ ...profil, [k]: e.target.value })
 
   return (
@@ -48,7 +48,12 @@ export default function Profile({ profil, onChange }) {
         <input className="input" value={profil.iller} onChange={set('iller')} placeholder="Konya, Ankara" />
       </label>
 
-      <p className="text-xs text-slate-400">Değişiklikler otomatik kaydedilir.</p>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
+        <p className="text-xs text-slate-400">Değişiklikler otomatik kaydedilir.</p>
+        <button className="btn-primary" onClick={onDevam} disabled={!profil.egitim}>
+          {profil.egitim ? `Sana uygun ${uygunSayisi} ilanı gör →` : 'Önce eğitim düzeyini seç'}
+        </button>
+      </div>
     </div>
   )
 }

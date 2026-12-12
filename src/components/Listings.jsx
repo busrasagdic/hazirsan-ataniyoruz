@@ -5,14 +5,14 @@ import { AI_YOK, isConfigured, providerLabel } from '../lib/ai'
 import { AiButton, AiResult, AiThinking, Dot, ErrorBox, StatusBadge } from './ui'
 
 const FILTRELER = [
-  { id: 'hepsi', ad: 'Tümü' },
-  { id: 'uygun', ad: 'Uygun' },
+  { id: 'uygun', ad: 'Sana uygun' },
   { id: 'kontrol-et', ad: 'Kontrol et' },
   { id: 'uygun-degil', ad: 'Uygun değil' },
+  { id: 'hepsi', ad: 'Tümü' },
 ]
 
 export default function Listings({ sonuclar, profil, ai, onSil, veri, onGizliSifirla }) {
-  const [filtre, setFiltre] = useState('hepsi')
+  const [filtre, setFiltre] = useState('uygun')
   const [ara, setAra] = useState('')
   const [adet, setAdet] = useState(20)
 
@@ -38,9 +38,9 @@ export default function Listings({ sonuclar, profil, ai, onSil, veri, onGizliSif
         )}
       </div>
       <div className="grid grid-cols-3 gap-3">
-        <Stat ad="Uygun" sayi={sayilar.uygun || 0} renk="text-emerald-600" />
-        <Stat ad="Kontrol et" sayi={sayilar['kontrol-et'] || 0} renk="text-amber-600" />
-        <Stat ad="Uygun değil" sayi={sayilar['uygun-degil'] || 0} renk="text-red-600" />
+        <Stat ad="Sana uygun" sayi={sayilar.uygun || 0} renk="text-emerald-600" secili={filtre === 'uygun'} onClick={() => setFiltre('uygun')} />
+        <Stat ad="Kontrol et" sayi={sayilar['kontrol-et'] || 0} renk="text-amber-600" secili={filtre === 'kontrol-et'} onClick={() => setFiltre('kontrol-et')} />
+        <Stat ad="Uygun değil" sayi={sayilar['uygun-degil'] || 0} renk="text-red-600" secili={filtre === 'uygun-degil'} onClick={() => setFiltre('uygun-degil')} />
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -61,7 +61,20 @@ export default function Listings({ sonuclar, profil, ai, onSil, veri, onGizliSif
       </div>
 
       {!gorunen.length && veri.durum !== 'yukleniyor' && (
-        <div className="card text-center text-sm text-slate-500">Bu filtreye uyan ilan yok.</div>
+        <div className="card text-center text-sm text-slate-500">
+          {filtre === 'uygun' ? (
+            <>
+              Şu an tüm şartlarını karşıladığın ilan yok.{' '}
+              {(sayilar['kontrol-et'] || 0) > 0 && (
+                <button className="font-medium text-slate-900 underline" onClick={() => setFiltre('kontrol-et')}>
+                  Kontrol edilmesi gereken {sayilar['kontrol-et']} ilana bak
+                </button>
+              )}
+            </>
+          ) : (
+            'Bu filtreye uyan ilan yok.'
+          )}
+        </div>
       )}
 
       {gorunen.slice(0, adet).map(({ ilan, sonuc }) => (
@@ -82,12 +95,15 @@ export default function Listings({ sonuclar, profil, ai, onSil, veri, onGizliSif
   )
 }
 
-function Stat({ ad, sayi, renk }) {
+function Stat({ ad, sayi, renk, secili, onClick }) {
   return (
-    <div className="card py-4">
+    <button
+      onClick={onClick}
+      className={`card py-4 text-left transition hover:border-slate-400 ${secili ? 'border-slate-900 ring-1 ring-slate-900' : ''}`}
+    >
       <div className={`font-serif text-5xl leading-none ${renk}`}>{sayi}</div>
       <div className="mono-label mt-2 text-slate-500">{ad}</div>
-    </div>
+    </button>
   )
 }
 
@@ -145,9 +161,11 @@ function ListingCard({ ilan, sonuc, profil, ai, onSil }) {
         <button className="btn-ghost" onClick={() => setAcik((a) => !a)}>
           {acik ? 'Detayı gizle' : 'Uygunluk detayı'}
         </button>
-        <AiButton onClick={aiDegerlendir} loading={yukleniyor}>
-          {yorum ? 'Yeniden değerlendir' : 'AI ile değerlendir'}
-        </AiButton>
+        {isConfigured() && (
+          <AiButton onClick={aiDegerlendir} loading={yukleniyor}>
+            {yorum ? 'Yeniden değerlendir' : 'AI ile değerlendir'}
+          </AiButton>
+        )}
         {ilan.kaynakUrl && (
           <a className="btn-ghost" href={ilan.kaynakUrl} target="_blank" rel="noopener noreferrer">
             Resmî ilan ↗
@@ -174,7 +192,7 @@ function ListingCard({ ilan, sonuc, profil, ai, onSil }) {
             {yukleniyor && <AiThinking text="İlan profilinle karşılaştırılıyor…" />}
             {!yukleniyor && hata && <ErrorBox>{hata}</ErrorBox>}
             {!yukleniyor && !hata && yorum && <AiResult footer={providerLabel()}>{yorum}</AiResult>}
-            {!yukleniyor && !hata && !yorum && (
+            {isConfigured() && !yukleniyor && !hata && !yorum && (
               <div className="flex h-full items-center justify-center rounded-xl border border-dashed border-violet-200 p-4 text-center text-sm text-violet-500">
                 "AI ile değerlendir"e bas; yapay zeka bu ilanı profiline göre yorumlasın.
               </div>
