@@ -17,7 +17,7 @@ const SEKMELER = [
   { id: 'asistan', ad: 'AI Asistan', ai: true },
   { id: 'ekle', ad: 'İlan Ekle' },
   { id: 'profil', ad: 'Profilim' },
-  { id: 'ayarlar', ad: 'Yapay Zeka Ayarları' },
+  { id: 'ayarlar', ad: 'Ayarlar' },
 ]
 
 export default function App() {
@@ -39,43 +39,54 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-4">
-          <div className="flex items-center gap-3">
-            <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="h-9 w-9" />
-            <div>
-              <h1 className="text-lg font-bold leading-tight">MemurOl</h1>
-              <p className="text-xs text-slate-500">Kamu ilanlarını profiline göre eşleştir</p>
-            </div>
-          </div>
-          <button
-            onClick={() => setSekme('ayarlar')}
-            className={`rounded-full px-3 py-1 text-xs font-medium ${
-              aiHazir ? 'bg-violet-50 text-violet-700 ring-1 ring-violet-200' : 'bg-amber-50 text-amber-700'
-            }`}
-          >
-            {aiHazir ? `AI: ${providerLabel(ai)}` : 'AI ayarlanmadı'}
-          </button>
-        </div>
-        <nav className="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-4">
-          {SEKMELER.map((s) => (
+      <header className="relative border-b border-slate-200">
+        <div className="grid-bg pointer-events-none absolute inset-0" aria-hidden="true" />
+        <div className="relative mx-auto max-w-5xl px-4 pt-5">
+          <div className="flex items-center justify-between gap-3">
+            <a href="https://busrasagdic.github.io/" className="font-serif text-lg italic text-slate-500 hover:text-slate-900">
+              ← Büşra Sağdıç
+            </a>
             <button
-              key={s.id}
-              onClick={() => setSekme(s.id)}
-              className={`whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium ${
-                sekme === s.id ? 'border-brand-600 text-brand-700' : 'border-transparent text-slate-500 hover:text-slate-800'
+              lang="en"
+              onClick={() => setSekme('ayarlar')}
+              className={`mono-label inline-flex items-center gap-1.5 rounded-full border px-3 py-1 ${
+                aiHazir ? 'border-violet-200 bg-violet-50 text-violet-700' : 'border-amber-200 bg-amber-50 text-amber-700'
               }`}
             >
-              <span className="inline-flex items-center gap-1.5">
-                {s.ai && <SparkleIcon className="h-3.5 w-3.5 text-fuchsia-600" />}
-                {s.ad}
-              </span>
+              <SparkleIcon className="h-3 w-3" />
+              {aiHazir ? providerLabel(ai) : 'AI ayarlanmadı'}
             </button>
-          ))}
-        </nav>
+          </div>
+
+          <div className="pb-6 pt-10 sm:pt-14">
+            <p className="mono-label text-slate-500">Kamu ilanı eşleştirici · Yapay zekâ destekli</p>
+            <h1 className="mt-1 font-serif text-6xl leading-[0.9] tracking-tight sm:text-8xl">
+              Memur<em>Ol</em>
+            </h1>
+            <p className="mt-3 max-w-md text-sm text-slate-500">
+              Kamu ilanlarını eğitim, bölüm, KPSS, yaş ve il tercihine göre değerlendir; yapay zekâya yorumlat.
+            </p>
+          </div>
+
+          <nav className="-mb-px flex gap-5 overflow-x-auto sm:gap-8" aria-label="Bölümler">
+            {SEKMELER.map((s, i) => (
+              <button
+                key={s.id}
+                onClick={() => setSekme(s.id)}
+                className={`whitespace-nowrap border-b-2 pb-3 font-serif text-xl italic transition ${
+                  sekme === s.id ? 'border-slate-900 text-slate-900' : 'border-transparent text-slate-400 hover:text-slate-800'
+                }`}
+              >
+                <span className="mr-1 align-[3px] font-mono text-[9px] not-italic">{String(i + 1).padStart(2, '0')}.</span>
+                {s.ad}
+                {s.ai && <SparkleIcon className="ml-1 inline h-3.5 w-3.5 align-[2px] text-violet-600" />}
+              </button>
+            ))}
+          </nav>
+        </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 py-6">
+      <main className="mx-auto max-w-5xl px-4 py-8">
         {profilBos && sekme === 'ilanlar' && (
           <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
             Uygunluk hesaplamak için önce{' '}
@@ -113,8 +124,9 @@ export default function App() {
         {sekme === 'ayarlar' && <Settings ayarlar={ai} onChange={setAi} />}
       </main>
 
-      <footer className="mx-auto max-w-5xl px-4 pb-8 text-xs text-slate-400">
-        Veriler yalnızca bu tarayıcıda saklanır. Sonuçlar bilgilendirme amaçlıdır; başvuru öncesi resmi ilan metnini kontrol edin.
+      <footer className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-4 py-6 text-xs text-slate-400">
+        <span>Veriler yalnızca bu tarayıcıda saklanır. Sonuçlar bilgilendirme amaçlıdır; başvuru öncesi resmi ilan metnini kontrol edin.</span>
+        <a className="mono-label hover:text-slate-900" href="https://github.com/busrasagdic/memurol">Kaynak kod ↗</a>
       </footer>
     </div>
   )
