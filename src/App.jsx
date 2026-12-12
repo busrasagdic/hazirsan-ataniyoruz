@@ -5,21 +5,26 @@ import { checkEligibility } from './lib/eligibility'
 import { ornekIlanlar } from './data/sampleListings'
 import Profile from './components/Profile'
 import Listings from './components/Listings'
-import AddListing from './components/AddListing'
-import Assistant from './components/Assistant'
 import { SparkleIcon } from './components/ui'
 
 const BOS_PROFIL = { ad: '', egitim: '', bolum: '', kpssTuru: '', kpssPuani: '', dogumYili: '', iller: '' }
 
 const SEKMELER = [
-  { id: 'ilanlar', ad: 'İlanlar' },
-  { id: 'asistan', ad: 'AI Asistan', ai: true },
-  { id: 'ekle', ad: 'İlan Ekle' },
   { id: 'profil', ad: 'Profilim' },
+  { id: 'ilanlar', ad: 'Sana Uygun İlanlar' },
 ]
 
+// Daha önce profil doldurulduysa uygulama doğrudan ilanlarla açılır.
+function profilKayitliMi() {
+  try {
+    return Boolean(JSON.parse(localStorage.getItem('memurol:profil') || '{}').egitim)
+  } catch {
+    return false
+  }
+}
+
 export default function App() {
-  const [sekme, setSekme] = useState('ilanlar')
+  const [sekme, setSekme] = useState(() => (profilKayitliMi() ? 'ilanlar' : 'profil'))
   const [profil, setProfil] = useStoredState('profil', BOS_PROFIL)
   // Kullanıcının kendi eklediği ilanlar (tarayıcıda) + her gün otomatik toplanan resmî ilanlar
   const [benim, setBenim] = useStoredState('benim-ilanlarim', [])
@@ -50,6 +55,7 @@ export default function App() {
   }, [ilanlar, profil])
 
   const profilBos = !profil.egitim
+  const uygunSayisi = sonuclar.filter((s) => s.sonuc.genel === 'uygun').length
   const aiHazir = isConfigured(ai)
   const hak = kalanHak()
 
@@ -62,15 +68,17 @@ export default function App() {
             <a href="https://busrasagdic.github.io/" className="font-serif text-lg italic text-slate-500 hover:text-slate-900">
               ← Büşra Sağdıç
             </a>
+            {aiHazir && (
             <span
-              lang="en"
-              className={`mono-label inline-flex items-center gap-1.5 rounded-full border px-3 py-1 ${
-                aiHazir ? 'border-violet-200 bg-violet-50 text-violet-700' : 'border-slate-200 bg-white text-slate-400'
-              }`}
-            >
-              <SparkleIcon className="h-3 w-3" />
-              {aiHazir ? `AI · ${hak}/${GUNLUK_LIMIT} hak` : 'AI kapalı'}
-            </span>
+                lang="en"
+                className={`mono-label inline-flex items-center gap-1.5 rounded-full border px-3 py-1 ${
+                  aiHazir ? 'border-violet-200 bg-violet-50 text-violet-700' : 'border-slate-200 bg-white text-slate-400'
+                }`}
+              >
+                <SparkleIcon className="h-3 w-3" />
+                {aiHazir ? `AI · ${hak}/${GUNLUK_LIMIT} hak` : 'AI kapalı'}
+              </span>
+            )}
           </div>
 
           <div className="pb-6 pt-10 sm:pt-14">
@@ -79,7 +87,9 @@ export default function App() {
               Memur<em>Ol</em>
             </h1>
             <p className="mt-3 max-w-md text-sm text-slate-500">
-              Kamu ilanlarını eğitim, bölüm, KPSS, yaş ve il tercihine göre değerlendir; yapay zekâya yorumlat.
+              {aiHazir
+                ? 'Kamu ilanlarını eğitim, bölüm, KPSS, yaş ve il tercihine göre değerlendir; yapay zekâya yorumlat.'
+                : 'Profilini bir kez gir; kamu ilanlarını eğitim, bölüm, KPSS, yaş ve il tercihine göre senin için filtreleyelim.'}
             </p>
           </div>
 
@@ -122,19 +132,9 @@ export default function App() {
             onGizliSifirla={gizli.length ? () => setGizli([]) : null}
           />
         )}
-        {sekme === 'asistan' && (
-          <Assistant ai={ai} profil={profil} sonuclar={sonuclar} />
+        {sekme === 'profil' && (
+          <Profile profil={profil} onChange={setProfil} uygunSayisi={uygunSayisi} onDevam={() => setSekme('ilanlar')} />
         )}
-        {sekme === 'ekle' && (
-          <AddListing
-            ai={ai}
-            onEkle={(ilan) => {
-              setBenim((l) => [ilan, ...l])
-              setSekme('ilanlar')
-            }}
-          />
-        )}
-        {sekme === 'profil' && <Profile profil={profil} onChange={setProfil} />}
       </main>
 
       <footer className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-4 py-6 text-xs text-slate-400">
