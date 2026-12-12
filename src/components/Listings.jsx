@@ -4,6 +4,20 @@ import { egitimAdi } from '../lib/eligibility'
 import { AI_YOK, isConfigured, providerLabel } from '../lib/ai'
 import { AiButton, AiResult, AiThinking, Dot, ErrorBox, StatusBadge } from './ui'
 
+// kamuilan ilan linkleri (ilanDetay.aspx?kod=…) her sayfa açılışında yeniden
+// şifreleniyor; saklanan link kısa sürede 404 olur. Bu yüzden ana sayfayı açıp
+// tarayıcının metin vurgulama (#:~:text=) özelliğiyle ilgili kuruma kaydırıyoruz.
+const kamuilanMi = (ilan) => ilan.kaynak === 'kamuilan.sbb.gov.tr'
+const parca = (s) => encodeURIComponent(s.trim()).replace(/-/g, '%2D').replace(/,/g, '%2C')
+function resmiLink(ilan) {
+  if (!kamuilanMi(ilan)) return ilan.kaynakUrl || ''
+  if (!ilan.kurum) return 'https://kamuilan.sbb.gov.tr/'
+  // Aynı kurumun birden çok ilanı olabilir: başlığın ilk kelimeleri "sonek" olarak eklenir.
+  const baslik = (ilan.baslik || '').replace(/\s+/g, ' ').trim().split(' ').slice(0, 4).join(' ')
+  const sonek = baslik ? `,-${parca(baslik)}` : ''
+  return `https://kamuilan.sbb.gov.tr/#:~:text=${parca(ilan.kurum)}${sonek}`
+}
+
 const FILTRELER = [
   { id: 'hepsi', ad: 'Tüm ilanlar' },
   { id: 'uygun', ad: 'Sana uygun' },
@@ -166,8 +180,15 @@ function ListingCard({ ilan, sonuc, profil, ai, onSil }) {
             {yorum ? 'Yeniden değerlendir' : 'AI ile değerlendir'}
           </AiButton>
         )}
-        {ilan.kaynakUrl && (
-          <a className="btn-ghost" href={ilan.kaynakUrl} target="_blank" rel="noopener noreferrer">
+        {resmiLink(ilan) && (
+          <a
+            className="btn-ghost"
+            href={resmiLink(ilan)}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={kamuilanMi(ilan) ? 'kamuilan.sbb.gov.tr açılır, ilan vurgulanır; kurum adı panoya kopyalanır' : undefined}
+            onClick={() => { if (kamuilanMi(ilan) && ilan.kurum) navigator.clipboard?.writeText(ilan.kurum).catch(() => {}) }}
+          >
             Resmî ilan ↗
           </a>
         )}
