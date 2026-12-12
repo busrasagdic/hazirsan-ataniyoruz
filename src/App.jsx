@@ -11,7 +11,7 @@ const BOS_PROFIL = { ad: '', egitim: '', bolum: '', kpssTuru: '', kpssPuani: '',
 
 const SEKMELER = [
   { id: 'profil', ad: 'Profilim' },
-  { id: 'ilanlar', ad: 'Sana Uygun İlanlar' },
+  { id: 'ilanlar', ad: 'İlanlar' },
 ]
 
 // Daha önce profil doldurulduysa uygulama doğrudan ilanlarla açılır.
