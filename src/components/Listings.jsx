@@ -21,7 +21,7 @@ function resmiLink(ilan) {
 const FILTRELER = [
   { id: 'hepsi', ad: 'Tüm ilanlar' },
   { id: 'uygun', ad: 'Sana uygun' },
-  { id: 'kontrol-et', ad: 'Kontrol et' },
+  { id: 'kontrol-et', ad: 'Uygun olabilir' },
   { id: 'uygun-degil', ad: 'Uygun değil' },
 ]
 
@@ -53,7 +53,7 @@ export default function Listings({ sonuclar, profil, ai, onSil, veri, onGizliSif
       </div>
       <div className="grid grid-cols-3 gap-3">
         <Stat ad="Sana uygun" sayi={sayilar.uygun || 0} renk="text-emerald-600" secili={filtre === 'uygun'} onClick={() => setFiltre('uygun')} />
-        <Stat ad="Kontrol et" sayi={sayilar['kontrol-et'] || 0} renk="text-amber-600" secili={filtre === 'kontrol-et'} onClick={() => setFiltre('kontrol-et')} />
+        <Stat ad="Uygun olabilir" sayi={sayilar['kontrol-et'] || 0} renk="text-amber-600" secili={filtre === 'kontrol-et'} onClick={() => setFiltre('kontrol-et')} />
         <Stat ad="Uygun değil" sayi={sayilar['uygun-degil'] || 0} renk="text-red-600" secili={filtre === 'uygun-degil'} onClick={() => setFiltre('uygun-degil')} />
       </div>
 
