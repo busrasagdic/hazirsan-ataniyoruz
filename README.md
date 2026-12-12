@@ -1,10 +1,10 @@
-# MemurOl — Yapay Zeka Destekli Kamu İlanı Eşleştirici
+# Hazırsan Atanıyoruz — Yapay Zeka Destekli Kamu İlanı Eşleştirici
 
 Kamu personel alım ilanlarını kişinin profiline (eğitim, bölüm, KPSS, yaş, il tercihi) göre değerlendiren ve yapay zeka ile yorumlayan bir web uygulaması.
 
-**Canlı:** https://busrasagdic.github.io/memurol/
+**Canlı:** https://busrasagdic.github.io/hazirsan-ataniyoruz/
 
-![MemurOl ekran görüntüsü](docs/screenshot.png)
+![Hazırsan Atanıyoruz ekran görüntüsü](docs/screenshot.png)
 
 ## Özellikler
 
@@ -30,14 +30,14 @@ Kamu personel alım ilanlarını kişinin profiline (eğitim, bölüm, KPSS, ya�
 ## Kurulum (lokalde çalıştırma)
 
 ```bash
-git clone https://github.com/busrasagdic/memurol.git
-cd memurol
+git clone https://github.com/busrasagdic/hazirsan-ataniyoruz.git
+cd hazirsan-ataniyoruz
 npm install
 cp .env.example .env.local   # içine kendi Gemini key'ini yaz (isteğe bağlı)
 npm run dev
 ```
 
-Tarayıcıda `http://localhost:5173/memurol/` adresini aç.
+Tarayıcıda `http://localhost:5173/hazirsan-ataniyoruz/` adresini aç.
 
 ## GitHub Pages'e yayınlama
 
@@ -50,13 +50,7 @@ Tarayıcıda `http://localhost:5173/memurol/` adresini aç.
 
 ### Gemini key güvenliği
 
-GitHub Pages statik bir site olduğu için build sırasında koda giren key, yayınlanan JavaScript dosyasında görülebilir. Bu yüzden:
-
-- [Google Cloud Console → Credentials](https://console.cloud.google.com/apis/credentials) üzerinden key'e **HTTP referrer kısıtlaması** ekle: `https://busrasagdic.github.io/*`
-- Key'i sadece **Generative Language API** ile sınırla.
-- Bu proje için ayrı bir key kullan; gerekirse yenile.
-
-
+GitHub Pages statik bir site olduğu için koda giren key, yayınlanan JavaScript dosyasında görülebilir. Bu yüzden `GEMINI_API_KEY` yalnızca günlük ilan toplama adımında (GitHub Actions) kullanılır ve yayınlanan siteye eklenmez. Arayüzdeki yapay zeka özellikleri lokalde, `.env.local` içindeki key ile çalışır.
 
 ## Günlük ilan toplama
 

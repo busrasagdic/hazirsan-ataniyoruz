@@ -1,12 +1,11 @@
 // Yapay zekâ katmanı: Google Gemini.
-// API key, GitHub Actions secret'ı GEMINI_API_KEY'den gelir: build sırasında
-// VITE_GEMINI_API_KEY olarak koda gömülür. (Lokalde: .env.local içine VITE_GEMINI_API_KEY=...)
+// API key lokalde .env.local içindeki VITE_GEMINI_API_KEY'den gelir; yayınlanan siteye eklenmez.
 // Kullanıcıdan key istenmez, ayar ekranı yoktur.
 
 const KEY = import.meta.env.VITE_GEMINI_API_KEY || ''
 const BASE = 'https://generativelanguage.googleapis.com/v1beta'
 const VARSAYILAN_MODEL = 'gemini-3.5-flash-lite'
-const MODEL_CACHE = 'memurol:model'
+const MODEL_CACHE = 'hazirsan-ataniyoruz:model'
 
 // Uygulamanın geri kalanı bu nesneyi "ai" olarak taşır.
 export const AI = { model: VARSAYILAN_MODEL }
@@ -17,7 +16,7 @@ export const isConfigured = () => Boolean(KEY)
 // ---- Günlük kullanım sınırı: kullanıcı (tarayıcı) başına günde 10 istek ----
 // Not: Statik sitede IP görülemez; bu sınır tarayıcıda tutulur.
 export const GUNLUK_LIMIT = 10
-const HAK_KEY = 'memurol:ai-hak'
+const HAK_KEY = 'hazirsan-ataniyoruz:ai-hak'
 const bugun = () => new Date().toISOString().slice(0, 10)
 function hakOku() {
   try {
@@ -32,7 +31,7 @@ function hakKullan() {
   const h = hakOku()
   h.kullanilan += 1
   try { localStorage.setItem(HAK_KEY, JSON.stringify(h)) } catch { /* yoksay */ }
-  window.dispatchEvent(new Event('memurol-ai'))
+  window.dispatchEvent(new Event('hazirsan-ataniyoruz-ai'))
 }
 export const LIMIT_MESAJI = `Bugünkü ${GUNLUK_LIMIT} yapay zekâ hakkını kullandın. Yarın yenilenir; kural tabanlı uygunluk kontrolü çalışmaya devam ediyor.`
 export const providerLabel = () => `Gemini · ${aktifModel()}`

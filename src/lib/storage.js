@@ -1,7 +1,18 @@
 // Tüm veriler tarayıcının LocalStorage'ında tutulur. Sunucu yoktur.
 import { useEffect, useState } from 'react'
 
-const PREFIX = 'memurol:'
+const PREFIX = 'hazirsan-ataniyoruz:'
+const ESKI_PREFIX = 'memurol:'
+
+try {
+  for (const k of Object.keys(localStorage).filter((x) => x.startsWith(ESKI_PREFIX))) {
+    const yeni = PREFIX + k.slice(ESKI_PREFIX.length)
+    if (localStorage.getItem(yeni) === null) localStorage.setItem(yeni, localStorage.getItem(k))
+    localStorage.removeItem(k)
+  }
+} catch {
+  // LocalStorage kapalıysa taşınacak veri de yoktur.
+}
 
 export function load(key, fallback) {
   try {

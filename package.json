@@ -1,8 +1,8 @@
 {
-  "name": "memurol",
+  "name": "hazirsan-ataniyoruz",
   "private": true,
   "version": "1.0.0",
-  "description": "MemurOl — Kamu ilanlarını profiline göre eşleştiren, yapay zeka destekli web uygulaması",
+  "description": "Hazırsan Atanıyoruz — Kamu ilanlarını profiline göre eşleştiren, yapay zeka destekli web uygulaması",
   "type": "module",
   "scripts": {
     "dev": "vite",

@@ -17,7 +17,7 @@ const SEKMELER = [
 // Daha önce profil doldurulduysa uygulama doğrudan ilanlarla açılır.
 function profilKayitliMi() {
   try {
-    return Boolean(JSON.parse(localStorage.getItem('memurol:profil') || '{}').egitim)
+    return Boolean(JSON.parse(localStorage.getItem('hazirsan-ataniyoruz:profil') || '{}').egitim)
   } catch {
     return false
   }
@@ -38,8 +38,8 @@ export default function App() {
       .then((d) => setVeri({ durum: d.ilanlar?.length ? 'hazir' : 'bos', ilanlar: d.ilanlar || [], guncelleme: d.guncelleme }))
       .catch(() => setVeri({ durum: 'hata', ilanlar: [], guncelleme: '' }))
     const f = () => setTik((t) => t + 1)
-    window.addEventListener('memurol-ai', f)
-    return () => window.removeEventListener('memurol-ai', f)
+    window.addEventListener('hazirsan-ataniyoruz-ai', f)
+    return () => window.removeEventListener('hazirsan-ataniyoruz-ai', f)
   }, [])
 
   // Resmî veri gelmezse örnek (kurgusal) ilanlar gösterilir.
@@ -84,7 +84,7 @@ export default function App() {
           <div className="pb-6 pt-10 sm:pt-14">
             <p className="mono-label text-slate-500">Kamu ilanı eşleştirici · Yapay zekâ destekli</p>
             <h1 className="mt-1 font-serif text-6xl leading-[0.9] tracking-tight sm:text-8xl">
-              Memur<em>Ol</em>
+              Hazırsan <em>Atanıyoruz</em>
             </h1>
             <p className="mt-3 max-w-md text-sm text-slate-500">
               {aiHazir
@@ -139,7 +139,7 @@ export default function App() {
 
       <footer className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-4 py-6 text-xs text-slate-400">
         <span>Veriler yalnızca bu tarayıcıda saklanır. Sonuçlar bilgilendirme amaçlıdır; başvuru öncesi resmi ilan metnini kontrol edin.</span>
-        <a className="mono-label hover:text-slate-900" href="https://github.com/busrasagdic/memurol">Kaynak kod ↗</a>
+        <a className="mono-label hover:text-slate-900" href="https://github.com/busrasagdic/hazirsan-ataniyoruz">Kaynak kod ↗</a>
       </footer>
     </div>
   )

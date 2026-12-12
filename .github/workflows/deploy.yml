@@ -1,4 +1,4 @@
-# MemurOl: günlük ilan toplama + GitHub Pages yayını
+# Hazırsan Atanıyoruz: günlük ilan toplama + GitHub Pages yayını
 #  - Her gün 06:15 (Türkiye saati) kamuilan.sbb.gov.tr'deki ilanları toplar (sadece son 30 gün),
 #    yeni ilanların PDF'lerini Gemini ile özetler ve public/data/ilanlar.json'u günceller.
 #  - main dalına her push'ta ve elle çalıştırmada siteyi derleyip yayınlar.
@@ -45,8 +45,8 @@ jobs:
         run: python scraper/scrape.py
       - name: Değişiklik varsa kaydet
         run: |
-          git config user.name "memurol-bot"
-          git config user.email "memurol-bot@users.noreply.github.com"
+          git config user.name "hazirsan-ataniyoruz-bot"
+          git config user.email "hazirsan-ataniyoruz-bot@users.noreply.github.com"
           git add public/data/ilanlar.json
           git diff --cached --quiet || git commit -m "Günlük ilan verisi: $(date -u +%F)"
           git push
@@ -65,10 +65,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # Repo > Settings > Secrets and variables > Actions > GEMINI_API_KEY
       - run: npm run build
-        env:
-          VITE_GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

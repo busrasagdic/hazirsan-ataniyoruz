@@ -27,7 +27,7 @@ OUT = os.path.join(os.path.dirname(__file__), "..", "public", "data", "ilanlar.j
 GUN = 30
 GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
-UA = {"User-Agent": "MemurOl/1.0 (+https://busrasagdic.github.io/memurol/; gunluk ilan ozeti)"}
+UA = {"User-Agent": "HazirsanAtaniyoruz/1.0 (+https://busrasagdic.github.io/hazirsan-ataniyoruz/; gunluk ilan ozeti)"}
 AYLAR = {"ocak": 1, "şubat": 2, "mart": 3, "nisan": 4, "mayıs": 5, "haziran": 6, "temmuz": 7,
          "ağustos": 8, "eylül": 9, "ekim": 10, "kasım": 11, "aralık": 12}
 EGITIM = ["ortaogretim", "onlisans", "lisans", "yukseklisans"]

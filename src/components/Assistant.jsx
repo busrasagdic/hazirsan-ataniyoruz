@@ -22,7 +22,7 @@ export default function Assistant({ ai, profil, sonuclar }) {
     sonRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
   }, [mesajlar, yukleniyor])
 
-  const system = `Sen "MemurOl Asistan"sın: Türkiye'de kamu ilanlarına başvurmak isteyen adaylara yardım eden, samimi ve net bir asistan.
+  const system = `Sen "Hazırsan Atanıyoruz" uygulamasının asistanısın: Türkiye'de kamu ilanlarına başvurmak isteyen adaylara yardım eden, samimi ve net bir asistan.
 Türkçe, kısa paragraflar ve gerektiğinde madde işaretleriyle cevap ver. Bilmediğin tarih/puan bilgisini uydurma; resmi kaynağı (ÖSYM, kamuilan.sbb.gov.tr, kurum sitesi) kontrol etmesini öner.
 
 ADAY PROFİLİ:
@@ -67,7 +67,7 @@ ${sonuclar
             <SparkleIcon />
           </span>
           <div>
-            <div className="font-serif text-xl leading-tight">MemurOl <em>Asistan</em></div>
+            <div className="font-serif text-xl leading-tight">Hazırsan Atanıyoruz <em>Asistan</em></div>
             <div className="text-xs text-white/80">Profilini ve {sonuclar.length} ilanı biliyor</div>
           </div>
         </div>
