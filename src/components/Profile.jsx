@@ -51,7 +51,7 @@ export default function Profile({ profil, onChange, uygunSayisi, onDevam }) {
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
         <p className="text-xs text-slate-400">Değişiklikler otomatik kaydedilir.</p>
         <button className="btn-primary" onClick={onDevam} disabled={!profil.egitim}>
-          {profil.egitim ? `Sana uygun ${uygunSayisi} ilanı gör →` : 'Önce eğitim düzeyini seç'}
+          {profil.egitim ? `İlanları gör · ${uygunSayisi} tanesi sana uygun →` : 'Önce eğitim düzeyini seç'}
         </button>
       </div>
     </div>

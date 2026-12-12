@@ -5,14 +5,14 @@ import { AI_YOK, isConfigured, providerLabel } from '../lib/ai'
 import { AiButton, AiResult, AiThinking, Dot, ErrorBox, StatusBadge } from './ui'
 
 const FILTRELER = [
+  { id: 'hepsi', ad: 'Tüm ilanlar' },
   { id: 'uygun', ad: 'Sana uygun' },
   { id: 'kontrol-et', ad: 'Kontrol et' },
   { id: 'uygun-degil', ad: 'Uygun değil' },
-  { id: 'hepsi', ad: 'Tümü' },
 ]
 
 export default function Listings({ sonuclar, profil, ai, onSil, veri, onGizliSifirla }) {
-  const [filtre, setFiltre] = useState('uygun')
+  const [filtre, setFiltre] = useState('hepsi')
   const [ara, setAra] = useState('')
   const [adet, setAdet] = useState(20)
 
