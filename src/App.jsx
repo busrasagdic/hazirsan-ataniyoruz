@@ -1,12 +1,11 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useStoredState } from './lib/storage'
-import { DEFAULT_AI_SETTINGS, isConfigured, providerLabel } from './lib/ai'
+import { AI as ai, isConfigured, kalanHak, GUNLUK_LIMIT } from './lib/ai'
 import { checkEligibility } from './lib/eligibility'
 import { ornekIlanlar } from './data/sampleListings'
 import Profile from './components/Profile'
 import Listings from './components/Listings'
 import AddListing from './components/AddListing'
-import Settings from './components/Settings'
 import Assistant from './components/Assistant'
 import { SparkleIcon } from './components/ui'
 
@@ -17,14 +16,30 @@ const SEKMELER = [
   { id: 'asistan', ad: 'AI Asistan', ai: true },
   { id: 'ekle', ad: 'İlan Ekle' },
   { id: 'profil', ad: 'Profilim' },
-  { id: 'ayarlar', ad: 'Ayarlar' },
 ]
 
 export default function App() {
   const [sekme, setSekme] = useState('ilanlar')
   const [profil, setProfil] = useStoredState('profil', BOS_PROFIL)
-  const [ilanlar, setIlanlar] = useStoredState('ilanlar', ornekIlanlar())
-  const [ai, setAi] = useStoredState('ai', DEFAULT_AI_SETTINGS)
+  // Kullanıcının kendi eklediği ilanlar (tarayıcıda) + her gün otomatik toplanan resmî ilanlar
+  const [benim, setBenim] = useStoredState('benim-ilanlarim', [])
+  const [gizli, setGizli] = useStoredState('gizli-ilanlar', [])
+  const [veri, setVeri] = useState({ durum: 'yukleniyor', ilanlar: [], guncelleme: '' })
+  const [, setTik] = useState(0) // AI hakkı değişince rozeti yenilemek için
+
+  useEffect(() => {
+    fetch(`${import.meta.env.BASE_URL}data/ilanlar.json?v=${new Date().toISOString().slice(0, 10)}`)
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((d) => setVeri({ durum: d.ilanlar?.length ? 'hazir' : 'bos', ilanlar: d.ilanlar || [], guncelleme: d.guncelleme }))
+      .catch(() => setVeri({ durum: 'hata', ilanlar: [], guncelleme: '' }))
+    const f = () => setTik((t) => t + 1)
+    window.addEventListener('memurol-ai', f)
+    return () => window.removeEventListener('memurol-ai', f)
+  }, [])
+
+  // Resmî veri gelmezse örnek (kurgusal) ilanlar gösterilir.
+  const resmi = veri.durum === 'hazir' ? veri.ilanlar : veri.durum === 'yukleniyor' ? [] : ornekIlanlar()
+  const ilanlar = useMemo(() => [...benim, ...resmi].filter((i) => !gizli.includes(i.id)), [benim, resmi, gizli])
 
   // Her ilan için uygunluk sonucunu hesapla, en uygundan başlayarak sırala.
   const sonuclar = useMemo(() => {
@@ -36,6 +51,7 @@ export default function App() {
 
   const profilBos = !profil.egitim
   const aiHazir = isConfigured(ai)
+  const hak = kalanHak()
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
@@ -46,16 +62,15 @@ export default function App() {
             <a href="https://busrasagdic.github.io/" className="font-serif text-lg italic text-slate-500 hover:text-slate-900">
               ← Büşra Sağdıç
             </a>
-            <button
+            <span
               lang="en"
-              onClick={() => setSekme('ayarlar')}
               className={`mono-label inline-flex items-center gap-1.5 rounded-full border px-3 py-1 ${
-                aiHazir ? 'border-violet-200 bg-violet-50 text-violet-700' : 'border-amber-200 bg-amber-50 text-amber-700'
+                aiHazir ? 'border-violet-200 bg-violet-50 text-violet-700' : 'border-slate-200 bg-white text-slate-400'
               }`}
             >
               <SparkleIcon className="h-3 w-3" />
-              {aiHazir ? providerLabel(ai) : 'AI ayarlanmadı'}
-            </button>
+              {aiHazir ? `AI · ${hak}/${GUNLUK_LIMIT} hak` : 'AI kapalı'}
+            </span>
           </div>
 
           <div className="pb-6 pt-10 sm:pt-14">
@@ -102,26 +117,24 @@ export default function App() {
             sonuclar={sonuclar}
             profil={profil}
             ai={ai}
-            onSil={(id) => setIlanlar((l) => l.filter((x) => x.id !== id))}
-            onOrnekleriYukle={() => setIlanlar((l) => [...l.filter((x) => !x.ornek), ...ornekIlanlar()])}
-            onAyarlar={() => setSekme('ayarlar')}
+            veri={veri}
+            onSil={(id) => (benim.some((x) => x.id === id) ? setBenim((l) => l.filter((x) => x.id !== id)) : setGizli((g) => [...g, id]))}
+            onGizliSifirla={gizli.length ? () => setGizli([]) : null}
           />
         )}
         {sekme === 'asistan' && (
-          <Assistant ai={ai} profil={profil} sonuclar={sonuclar} onAyarlar={() => setSekme('ayarlar')} />
+          <Assistant ai={ai} profil={profil} sonuclar={sonuclar} />
         )}
         {sekme === 'ekle' && (
           <AddListing
             ai={ai}
             onEkle={(ilan) => {
-              setIlanlar((l) => [ilan, ...l])
+              setBenim((l) => [ilan, ...l])
               setSekme('ilanlar')
             }}
-            onAyarlar={() => setSekme('ayarlar')}
           />
         )}
         {sekme === 'profil' && <Profile profil={profil} onChange={setProfil} />}
-        {sekme === 'ayarlar' && <Settings ayarlar={ai} onChange={setAi} />}
       </main>
 
       <footer className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-4 py-6 text-xs text-slate-400">
