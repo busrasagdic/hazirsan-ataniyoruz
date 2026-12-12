@@ -6,6 +6,7 @@ export const EGITIM_SEVIYELERI = [
   { id: 'onlisans', ad: 'Ön Lisans' },
   { id: 'lisans', ad: 'Lisans' },
   { id: 'yukseklisans', ad: 'Yüksek Lisans' },
+  { id: 'doktora', ad: 'Doktora' },
 ]
 
 export const KPSS_TURLERI = ['P3', 'P93', 'P94', 'P1', 'P2', 'KPSS şartı yok']
@@ -23,11 +24,24 @@ export function normalize(s = '') {
 
 export function checkEligibility(profil, ilan, bugun = new Date()) {
   const kontroller = []
+  // tahmin: şartlar PDF'ten değil, yalnızca ilan başlığından biliniyor (bkz. lib/baslik.js)
+  const tahmin = !!ilan.tahmin
+
+  if (ilan.duyuru === 'iptal') {
+    return {
+      kontroller: [{ baslik: 'Duyuru', durum: 'uygun-degil', aciklama: 'Bu bir iptal duyurusu; bu ilana başvuru alınmıyor.' }],
+      puan: 0,
+      genel: 'uygun-degil',
+    }
+  }
+  if (ilan.duyuru === 'duzeltme') {
+    kontroller.push({ baslik: 'Duyuru', durum: 'uyari', aciklama: 'Düzeltme duyurusu; asıl ilanla birlikte okunmalı.' })
+  }
 
   // 1) Eğitim düzeyi
   const izinli = ilan.egitimDuzeyleri || []
   if (!izinli.length) {
-    kontroller.push({ baslik: 'Eğitim', durum: 'uyari', aciklama: 'İlanda eğitim şartı belirtilmemiş.' })
+    kontroller.push({ baslik: 'Eğitim', durum: 'uyari', aciklama: tahmin ? 'Eğitim şartı resmî ilanda (PDF) yazıyor; kontrol et.' : 'İlanda eğitim şartı belirtilmemiş.' })
   } else if (!profil.egitim) {
     kontroller.push({ baslik: 'Eğitim', durum: 'uyari', aciklama: 'Profilinde eğitim düzeyi yok.' })
   } else if (izinli.includes(profil.egitim)) {
@@ -57,7 +71,9 @@ export function checkEligibility(profil, ilan, bugun = new Date()) {
   }
 
   // 3) KPSS türü ve puan
-  if (!ilan.kpssTuru || ilan.kpssTuru === 'KPSS şartı yok') {
+  if (!ilan.kpssTuru && tahmin) {
+    kontroller.push({ baslik: 'KPSS', durum: 'uyari', aciklama: 'KPSS puan türü ve taban puan resmî ilanda yazıyor; kontrol et.' })
+  } else if (!ilan.kpssTuru || ilan.kpssTuru === 'KPSS şartı yok') {
     kontroller.push({ baslik: 'KPSS', durum: 'uygun', aciklama: 'KPSS şartı yok (sözlü/kura ile alım olabilir).' })
   } else if (!profil.kpssTuru || !profil.kpssPuani) {
     kontroller.push({ baslik: 'KPSS', durum: 'uyari', aciklama: `${ilan.kpssTuru} puanı isteniyor; profilinde puan yok.` })
@@ -70,7 +86,9 @@ export function checkEligibility(profil, ilan, bugun = new Date()) {
   }
 
   // 4) Yaş
-  if (!ilan.yasSiniri) {
+  if (!ilan.yasSiniri && tahmin) {
+    kontroller.push({ baslik: 'Yaş', durum: 'uyari', aciklama: 'Yaş sınırı varsa resmî ilanda yazıyor; kontrol et.' })
+  } else if (!ilan.yasSiniri) {
     kontroller.push({ baslik: 'Yaş', durum: 'uygun', aciklama: 'Üst yaş sınırı belirtilmemiş.' })
   } else if (!profil.dogumYili) {
     kontroller.push({ baslik: 'Yaş', durum: 'uyari', aciklama: `Üst sınır ${ilan.yasSiniri}; profilinde doğum yılı yok.` })
