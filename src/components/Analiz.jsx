@@ -1,9 +1,15 @@
+import { useEffect, useRef } from 'react'
 import { ilanKadrolari } from '../lib/eligibility'
 import { Dot, SparkleIcon, StatusBadge } from './ui'
 
 const GOSTERILEN = 8
 
 export default function Analiz({ sonuclar, profil, onTumu }) {
+  const kutu = useRef(null)
+  useEffect(() => {
+    kutu.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [])
+
   const uygun = sonuclar.filter((s) => s.sonuc.genel === 'uygun')
   const olasi = sonuclar.filter((s) => s.sonuc.genel === 'kontrol-et')
   const liste = [...uygun, ...olasi]
@@ -15,7 +21,7 @@ export default function Analiz({ sonuclar, profil, onTumu }) {
   ].filter(Boolean)
 
   return (
-    <section className="max-w-2xl rounded-xl border border-violet-200 bg-gradient-to-br from-violet-50 via-white to-fuchsia-50 p-5" aria-live="polite">
+    <section ref={kutu} className="max-w-2xl scroll-mt-4 rounded-xl border border-violet-200 bg-gradient-to-br from-violet-50 via-white to-fuchsia-50 p-5" aria-live="polite">
       <div className="mono-label flex items-center gap-2 text-violet-700">
         <SparkleIcon className="h-4 w-4" /> Yapay zekâ analizi
       </div>

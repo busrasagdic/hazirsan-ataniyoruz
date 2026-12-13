@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useStoredState } from './lib/storage'
 import { AI as ai, isConfigured, kalanHak, GUNLUK_LIMIT } from './lib/ai'
-import { checkEligibility } from './lib/eligibility'
+import { checkEligibility, sirala } from './lib/eligibility'
 import { basliktanSart } from './lib/baslik'
 import { ornekIlanlar } from './data/sampleListings'
 import Profile from './components/Profile'
@@ -51,10 +51,9 @@ export default function App() {
 
   // Her ilan için uygunluk sonucunu hesapla, en uygundan başlayarak sırala.
   const sonuclar = useMemo(() => {
-    const sira = { uygun: 0, 'kontrol-et': 1, 'uygun-degil': 2 }
     return ilanlar
       .map((ilan) => ({ ilan, sonuc: checkEligibility(profil, ilan) }))
-      .sort((a, b) => sira[a.sonuc.genel] - sira[b.sonuc.genel] || b.sonuc.puan - a.sonuc.puan)
+      .sort((a, b) => sirala(a.sonuc, b.sonuc))
   }, [ilanlar, profil])
 
   const profilBos = !profil.egitim

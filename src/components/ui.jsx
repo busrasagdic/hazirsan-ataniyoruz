@@ -64,7 +64,7 @@ export function ErrorBox({ children }) {
 
 const DURUM = {
   uygun: { ad: 'Uygun', cls: 'bg-emerald-50 text-emerald-700 ring-emerald-200', nokta: 'bg-emerald-500' },
-  'kontrol-et': { ad: 'Kontrol et', cls: 'bg-amber-50 text-amber-700 ring-amber-200', nokta: 'bg-amber-500' },
+  'kontrol-et': { ad: 'Uygun olabilir', cls: 'bg-amber-50 text-amber-700 ring-amber-200', nokta: 'bg-amber-500' },
   'uygun-degil': { ad: 'Uygun değil', cls: 'bg-red-50 text-red-700 ring-red-200', nokta: 'bg-red-500' },
   uyari: { ad: 'Dikkat', cls: 'bg-amber-50 text-amber-700 ring-amber-200', nokta: 'bg-amber-500' },
 }

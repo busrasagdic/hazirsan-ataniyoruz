@@ -38,7 +38,13 @@ export function ilanKadrolari(ilan) {
   }]
 }
 
+const egitimListesi = (l) => EGITIM_SEVIYELERI.filter((e) => l.includes(e.id)).map((e) => e.ad).join(', ')
+
 const SIRA = { uygun: 0, 'kontrol-et': 1, 'uygun-degil': 2 }
+
+// Önce uygunluk durumu, sonra bölümü birebir arayan ilanlar, sonra puan.
+export const sirala = (a, b) =>
+  SIRA[a.genel] - SIRA[b.genel] || Number(b.bolumEslesti) - Number(a.bolumEslesti) || b.puan - a.puan
 
 function genelDurum(kontroller) {
   if (kontroller.some((k) => k.durum === 'uygun-degil')) return 'uygun-degil'
@@ -55,7 +61,7 @@ function kadroKontrol(profil, kadro, tahmin, bugun) {
   if (!izinli.length) ekle('Eğitim', 'uyari', tahmin ? 'Eğitim şartı resmî ilanda (PDF) yazıyor; kontrol et.' : 'İlanda eğitim şartı belirtilmemiş.')
   else if (!profil.egitim) ekle('Eğitim', 'uyari', 'Profilinde eğitim düzeyi yok.')
   else if (izinli.includes(profil.egitim)) ekle('Eğitim', 'uygun', `${egitimAdi(profil.egitim)} kabul ediliyor.`)
-  else ekle('Eğitim', 'uygun-degil', `İstenen: ${izinli.map(egitimAdi).join(', ')}. Senin: ${egitimAdi(profil.egitim)}.`)
+  else ekle('Eğitim', 'uygun-degil', `İstenen: ${egitimListesi(izinli)}. Senin: ${egitimAdi(profil.egitim)}.`)
 
   const bolumler = kadro.bolumler || []
   if (!bolumler.length) {
@@ -96,6 +102,7 @@ export function checkEligibility(profil, ilan, bugun = new Date()) {
       kontroller: [{ baslik: 'Duyuru', durum: 'uygun-degil', aciklama: 'Bu bir iptal duyurusu; bu ilana başvuru alınmıyor.' }],
       puan: 0,
       genel: 'uygun-degil',
+      bolumEslesti: false,
       kadro: null,
       digerKadrolar: [],
     }
@@ -124,16 +131,17 @@ export function checkEligibility(profil, ilan, bugun = new Date()) {
       const kontroller = kadro.ekSartlar?.length
         ? [...temel, { baslik: 'Ek şart', durum: 'uyari', aciklama: kadro.ekSartlar.join('; ') }]
         : temel
-      return { kadro, kontroller, puan, genel: genelDurum(kontroller) }
+      const bolumEslesti = Boolean(kadro.bolumler?.length) && temel.some((k) => k.baslik === 'Bölüm' && k.durum === 'uygun')
+      return { kadro, kontroller, puan, bolumEslesti, genel: genelDurum(kontroller) }
     })
-    .sort((a, b) => SIRA[a.genel] - SIRA[b.genel] || b.puan - a.puan)
+    .sort(sirala)
 
   const enIyi = adaylar[0]
   const kontroller = [...enIyi.kontroller]
 
   // İl tercihi yalnızca bilgi verir, eleme yapmaz.
   const iller = (profil.iller || '').split(',').map(normalize).filter(Boolean)
-  if (iller.length && ilan.il) {
+  if (iller.length && ilan.il && ilan.il !== 'Çeşitli') {
     const tercih = iller.includes(normalize(ilan.il))
     kontroller.push({
       baslik: 'İl',
@@ -146,6 +154,7 @@ export function checkEligibility(profil, ilan, bugun = new Date()) {
     kontroller,
     puan: enIyi.puan,
     genel: enIyi.genel,
+    bolumEslesti: enIyi.bolumEslesti,
     kadro: enIyi.kadro,
     digerKadrolar: adaylar.slice(1).filter((a) => a.genel !== 'uygun-degil').map((a) => a.kadro.ad),
   }

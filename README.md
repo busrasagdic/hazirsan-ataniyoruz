@@ -24,7 +24,7 @@ Kamu ilanları uzun ve resmî metinlerdir. Aday; eğitim, bölüm, KPSS türü, 
 
 1. **Profilini gir.** Eğitim düzeyi, bölüm, KPSS türü ve puanı, doğum yılı, tercih ettiğin iller.
 2. **Yapay zekâ ile analiz et.** Yapay zekânın ilan metinlerinden çıkardığı şartlar profilinle karşılaştırılır, sana uyan kadrolar hemen altta listelenir.
-3. **Sonucu gör.** Her ilan *Uygun*, *Kontrol et* veya *Uygun değil* olarak işaretlenir; hangi şartın neden uyduğu ya da uymadığı ilanın detayında yazar.
+3. **Sonucu gör.** Her ilan *Uygun*, *Uygun olabilir* veya *Uygun değil* olarak işaretlenir; hangi şartın neden uyduğu ya da uymadığı ilanın detayında yazar.
 
 ## Özellikler
 

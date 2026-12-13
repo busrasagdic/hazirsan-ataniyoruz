@@ -143,8 +143,8 @@ function ListingCard({ ilan, sonuc, profil, ai, onSil }) {
 
   return (
     <article className="card">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h3>{ilan.baslik || ilan.kadro}</h3>
             <StatusBadge durum={sonuc.genel} />

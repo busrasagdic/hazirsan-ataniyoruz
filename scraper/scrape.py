@@ -230,7 +230,7 @@ def temizle(d):
             "kpssGerekli": True if kpss else (gerekli if isinstance(gerekli, bool) else None),
             "minPuan": sayi(k.get("minPuan"), float),
             "yasSiniri": sayi(k.get("yasSiniri")),
-            "ekSartlar": [str(x)[:160] for x in (k.get("ekSartlar") or [])][:5],
+            "ekSartlar": [str(x)[:300] for x in (k.get("ekSartlar") or [])][:5],
         })
     return {"ozet": str(d.get("ozet") or "")[:400], "il": str(d.get("il") or "")[:40],
             "kontenjan": sayi(d.get("kontenjan")), "kadrolar": kadrolar}
