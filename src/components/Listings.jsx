@@ -157,16 +157,22 @@ function ListingCard({ ilan, sonuc, profil, ai, onSil }) {
             {ilan.il && ` · ${ilan.il}`}
             {ilan.kontenjan ? ` · ${ilan.kontenjan} kişi` : ''}
           </p>
+          {ilan.kadrolar?.length > 0 && sonuc.kadro && (
+            <p className="mt-1 text-sm">
+              <span className="font-medium">{sonuc.genel === 'uygun-degil' ? 'En yakın kadro:' : 'Sana uyan kadro:'}</span> {sonuc.kadro.ad}
+              {sonuc.digerKadrolar.length > 0 && <span className="text-slate-500"> (+{sonuc.digerKadrolar.length} kadro)</span>}
+            </p>
+          )}
           {ilan.ozet && <p className="mt-1 text-sm text-slate-500">{ilan.ozet}</p>}
         </div>
         <Halka puan={sonuc.puan} />
       </div>
 
       <div className="mt-3 flex flex-wrap gap-1.5 text-xs">
-        {(ilan.egitimDuzeyleri || []).map((e) => (
+        {(sonuc.kadro?.egitim || []).map((e) => (
           <Etiket key={e}>{egitimAdi(e)}</Etiket>
         ))}
-        {ilan.kpssTuru && <Etiket>{ilan.kpssTuru}{ilan.minPuan ? ` ≥ ${ilan.minPuan}` : ''}</Etiket>}
+        {sonuc.kadro?.kpss?.length > 0 && <Etiket>{sonuc.kadro.kpss.join(' / ')}{sonuc.kadro.minPuan ? ` ≥ ${sonuc.kadro.minPuan}` : ''}</Etiket>}
         {ilan.yayin && <Etiket>Yayın: {new Date(ilan.yayin).toLocaleDateString('tr-TR')}</Etiket>}
         {ilan.sonBasvuru && <Etiket>Son: {new Date(ilan.sonBasvuru).toLocaleDateString('tr-TR')}</Etiket>}
       </div>

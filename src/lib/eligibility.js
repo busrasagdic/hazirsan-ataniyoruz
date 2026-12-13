@@ -22,99 +22,116 @@ export function normalize(s = '') {
     .trim()
 }
 
-export function checkEligibility(profil, ilan, bugun = new Date()) {
+// İlanda kadrolar yoksa (örnek veya elle eklenen ilan) ilanın kendisi tek kadro sayılır.
+export function ilanKadrolari(ilan) {
+  if (ilan.kadrolar?.length) return ilan.kadrolar
+  const kpss = ilan.kpssTuru && ilan.kpssTuru !== 'KPSS şartı yok' ? [ilan.kpssTuru] : []
+  return [{
+    ad: ilan.kadro || ilan.baslik || '',
+    egitim: ilan.egitimDuzeyleri || [],
+    bolumler: ilan.bolumler || [],
+    kpss,
+    kpssGerekli: kpss.length ? true : ilan.tahmin && !ilan.kpssTuru ? null : false,
+    minPuan: ilan.minPuan,
+    yasSiniri: ilan.yasSiniri,
+    ekSartlar: [],
+  }]
+}
+
+const SIRA = { uygun: 0, 'kontrol-et': 1, 'uygun-degil': 2 }
+
+function genelDurum(kontroller) {
+  if (kontroller.some((k) => k.durum === 'uygun-degil')) return 'uygun-degil'
+  return kontroller.some((k) => k.durum === 'uyari') ? 'kontrol-et' : 'uygun'
+}
+
+const kisalt = (liste, n = 6) => liste.slice(0, n).join(', ') + (liste.length > n ? ` ve ${liste.length - n} bölüm daha` : '')
+
+function kadroKontrol(profil, kadro, tahmin, bugun) {
   const kontroller = []
+  const ekle = (baslik, durum, aciklama) => kontroller.push({ baslik, durum, aciklama })
+
+  const izinli = kadro.egitim || []
+  if (!izinli.length) ekle('Eğitim', 'uyari', tahmin ? 'Eğitim şartı resmî ilanda (PDF) yazıyor; kontrol et.' : 'İlanda eğitim şartı belirtilmemiş.')
+  else if (!profil.egitim) ekle('Eğitim', 'uyari', 'Profilinde eğitim düzeyi yok.')
+  else if (izinli.includes(profil.egitim)) ekle('Eğitim', 'uygun', `${egitimAdi(profil.egitim)} kabul ediliyor.`)
+  else ekle('Eğitim', 'uygun-degil', `İstenen: ${izinli.map(egitimAdi).join(', ')}. Senin: ${egitimAdi(profil.egitim)}.`)
+
+  const bolumler = kadro.bolumler || []
+  if (!bolumler.length) {
+    if (tahmin) ekle('Bölüm', 'uyari', 'Bölüm şartı resmî ilanda yazıyor; kontrol et.')
+    else ekle('Bölüm', 'uygun', 'Bölüm şartı yok.')
+  } else if (!profil.bolum) ekle('Bölüm', 'uyari', `Profilinde bölüm yok. İstenen: ${kisalt(bolumler)}.`)
+  else {
+    const b = normalize(profil.bolum)
+    const eslesen = bolumler.find((x) => normalize(x) === b) || bolumler.find((x) => normalize(x).includes(b) || b.includes(normalize(x)))
+    if (eslesen) ekle('Bölüm', 'uygun', `"${eslesen}" ile eşleşiyor.`)
+    else ekle('Bölüm', 'uygun-degil', `İstenen: ${kisalt(bolumler)}.`)
+  }
+
+  const kpss = kadro.kpss || []
+  if (kadro.kpssGerekli === false) ekle('KPSS', 'uygun', 'KPSS puanı istenmiyor.')
+  else if (!kpss.length) ekle('KPSS', 'uyari', 'KPSS puan türü resmî ilanda yazıyor; kontrol et.')
+  else if (!profil.kpssTuru || !profil.kpssPuani) ekle('KPSS', 'uyari', `${kpss.join(' / ')} puanı isteniyor; profilinde puan yok.`)
+  else if (!kpss.includes(profil.kpssTuru)) ekle('KPSS', 'uygun-degil', `İstenen tür ${kpss.join(' / ')}, seninki ${profil.kpssTuru}.`)
+  else if (kadro.minPuan && Number(profil.kpssPuani) < Number(kadro.minPuan)) ekle('KPSS', 'uygun-degil', `En az ${kadro.minPuan} gerekli, seninki ${profil.kpssPuani}.`)
+  else ekle('KPSS', 'uygun', `${profil.kpssTuru}: ${profil.kpssPuani}${kadro.minPuan ? ` (asgari ${kadro.minPuan})` : ''}.`)
+
+  if (!kadro.yasSiniri && tahmin) ekle('Yaş', 'uyari', 'Yaş sınırı varsa resmî ilanda yazıyor; kontrol et.')
+  else if (!kadro.yasSiniri) ekle('Yaş', 'uygun', 'Üst yaş sınırı belirtilmemiş.')
+  else if (!profil.dogumYili) ekle('Yaş', 'uyari', `Üst sınır ${kadro.yasSiniri}; profilinde doğum yılı yok.`)
+  else {
+    const yas = bugun.getFullYear() - Number(profil.dogumYili)
+    ekle('Yaş', yas <= kadro.yasSiniri ? 'uygun' : 'uygun-degil', `Yaklaşık ${yas} yaş, sınır ${kadro.yasSiniri}.`)
+  }
+  return kontroller
+}
+
+export function checkEligibility(profil, ilan, bugun = new Date()) {
   // tahmin: şartlar PDF'ten değil, yalnızca ilan başlığından biliniyor (bkz. lib/baslik.js)
   const tahmin = !!ilan.tahmin
 
-  if (ilan.duyuru === 'iptal') {
+  if (ilan.iptal || ilan.duyuru === 'iptal') {
     return {
       kontroller: [{ baslik: 'Duyuru', durum: 'uygun-degil', aciklama: 'Bu bir iptal duyurusu; bu ilana başvuru alınmıyor.' }],
       puan: 0,
       genel: 'uygun-degil',
+      kadro: null,
+      digerKadrolar: [],
     }
   }
+
+  const ortak = []
   if (ilan.duyuru === 'duzeltme') {
-    kontroller.push({ baslik: 'Duyuru', durum: 'uyari', aciklama: 'Düzeltme duyurusu; asıl ilanla birlikte okunmalı.' })
+    ortak.push({ baslik: 'Duyuru', durum: 'uyari', aciklama: 'Düzeltme duyurusu; asıl ilanla birlikte okunmalı.' })
   }
-
-  // 1) Eğitim düzeyi
-  const izinli = ilan.egitimDuzeyleri || []
-  if (!izinli.length) {
-    kontroller.push({ baslik: 'Eğitim', durum: 'uyari', aciklama: tahmin ? 'Eğitim şartı resmî ilanda (PDF) yazıyor; kontrol et.' : 'İlanda eğitim şartı belirtilmemiş.' })
-  } else if (!profil.egitim) {
-    kontroller.push({ baslik: 'Eğitim', durum: 'uyari', aciklama: 'Profilinde eğitim düzeyi yok.' })
-  } else if (izinli.includes(profil.egitim)) {
-    kontroller.push({ baslik: 'Eğitim', durum: 'uygun', aciklama: `${egitimAdi(profil.egitim)} kabul ediliyor.` })
-  } else {
-    kontroller.push({
-      baslik: 'Eğitim',
-      durum: 'uygun-degil',
-      aciklama: `İstenen: ${izinli.map(egitimAdi).join(', ')}. Senin: ${egitimAdi(profil.egitim)}.`,
-    })
-  }
-
-  // 2) Bölüm
-  const bolumler = ilan.bolumler || []
-  if (!bolumler.length) {
-    kontroller.push({ baslik: 'Bölüm', durum: 'uygun', aciklama: 'Bölüm şartı yok.' })
-  } else if (!profil.bolum) {
-    kontroller.push({ baslik: 'Bölüm', durum: 'uyari', aciklama: 'Profilinde bölüm yok.' })
-  } else {
-    const b = normalize(profil.bolum)
-    const eslesen = bolumler.find((x) => normalize(x).includes(b) || b.includes(normalize(x)))
-    kontroller.push(
-      eslesen
-        ? { baslik: 'Bölüm', durum: 'uygun', aciklama: `"${eslesen}" ile eşleşiyor.` }
-        : { baslik: 'Bölüm', durum: 'uygun-degil', aciklama: `İstenen bölümler: ${bolumler.join(', ')}.` }
-    )
-  }
-
-  // 3) KPSS türü ve puan
-  if (!ilan.kpssTuru && tahmin) {
-    kontroller.push({ baslik: 'KPSS', durum: 'uyari', aciklama: 'KPSS puan türü ve taban puan resmî ilanda yazıyor; kontrol et.' })
-  } else if (!ilan.kpssTuru || ilan.kpssTuru === 'KPSS şartı yok') {
-    kontroller.push({ baslik: 'KPSS', durum: 'uygun', aciklama: 'KPSS şartı yok (sözlü/kura ile alım olabilir).' })
-  } else if (!profil.kpssTuru || !profil.kpssPuani) {
-    kontroller.push({ baslik: 'KPSS', durum: 'uyari', aciklama: `${ilan.kpssTuru} puanı isteniyor; profilinde puan yok.` })
-  } else if (profil.kpssTuru !== ilan.kpssTuru) {
-    kontroller.push({ baslik: 'KPSS', durum: 'uygun-degil', aciklama: `İstenen tür ${ilan.kpssTuru}, seninki ${profil.kpssTuru}.` })
-  } else if (ilan.minPuan && Number(profil.kpssPuani) < Number(ilan.minPuan)) {
-    kontroller.push({ baslik: 'KPSS', durum: 'uygun-degil', aciklama: `En az ${ilan.minPuan} gerekli, seninki ${profil.kpssPuani}.` })
-  } else {
-    kontroller.push({ baslik: 'KPSS', durum: 'uygun', aciklama: `${ilan.kpssTuru}: ${profil.kpssPuani}${ilan.minPuan ? ` (asgari ${ilan.minPuan})` : ''}.` })
-  }
-
-  // 4) Yaş
-  if (!ilan.yasSiniri && tahmin) {
-    kontroller.push({ baslik: 'Yaş', durum: 'uyari', aciklama: 'Yaş sınırı varsa resmî ilanda yazıyor; kontrol et.' })
-  } else if (!ilan.yasSiniri) {
-    kontroller.push({ baslik: 'Yaş', durum: 'uygun', aciklama: 'Üst yaş sınırı belirtilmemiş.' })
-  } else if (!profil.dogumYili) {
-    kontroller.push({ baslik: 'Yaş', durum: 'uyari', aciklama: `Üst sınır ${ilan.yasSiniri}; profilinde doğum yılı yok.` })
-  } else {
-    const yas = bugun.getFullYear() - Number(profil.dogumYili)
-    kontroller.push(
-      yas <= ilan.yasSiniri
-        ? { baslik: 'Yaş', durum: 'uygun', aciklama: `Yaklaşık ${yas} yaş, sınır ${ilan.yasSiniri}.` }
-        : { baslik: 'Yaş', durum: 'uygun-degil', aciklama: `Yaklaşık ${yas} yaş, sınır ${ilan.yasSiniri}.` }
-    )
-  }
-
-  // 5) Son başvuru tarihi
   if (!ilan.sonBasvuru) {
-    kontroller.push({ baslik: 'Tarih', durum: 'uyari', aciklama: 'Son başvuru tarihi belirtilmemiş.' })
+    ortak.push({ baslik: 'Tarih', durum: 'uyari', aciklama: 'Son başvuru tarihi belirtilmemiş.' })
   } else {
-    const son = new Date(ilan.sonBasvuru + 'T23:59:59')
-    const kalanGun = Math.ceil((son - bugun) / 86400000)
-    kontroller.push(
+    const kalanGun = Math.ceil((new Date(ilan.sonBasvuru + 'T23:59:59') - bugun) / 86400000)
+    ortak.push(
       kalanGun < 0
         ? { baslik: 'Tarih', durum: 'uygun-degil', aciklama: 'Başvuru süresi dolmuş.' }
         : { baslik: 'Tarih', durum: kalanGun <= 3 ? 'uyari' : 'uygun', aciklama: `${kalanGun} gün kaldı.` }
     )
   }
 
-  // 6) İl tercihi (sadece bilgi amaçlı, eleme yapmaz)
+  // Her kadro ayrı değerlendirilir; ilanın sonucu adaya en uygun kadronun sonucudur.
+  const adaylar = ilanKadrolari(ilan)
+    .map((kadro) => {
+      const temel = [...kadroKontrol(profil, kadro, tahmin, bugun), ...ortak]
+      const puan = Math.round((temel.filter((k) => k.durum === 'uygun').length / temel.length) * 100)
+      const kontroller = kadro.ekSartlar?.length
+        ? [...temel, { baslik: 'Ek şart', durum: 'uyari', aciklama: kadro.ekSartlar.join('; ') }]
+        : temel
+      return { kadro, kontroller, puan, genel: genelDurum(kontroller) }
+    })
+    .sort((a, b) => SIRA[a.genel] - SIRA[b.genel] || b.puan - a.puan)
+
+  const enIyi = adaylar[0]
+  const kontroller = [...enIyi.kontroller]
+
+  // İl tercihi yalnızca bilgi verir, eleme yapmaz.
   const iller = (profil.iller || '').split(',').map(normalize).filter(Boolean)
   if (iller.length && ilan.il) {
     const tercih = iller.includes(normalize(ilan.il))
@@ -125,13 +142,11 @@ export function checkEligibility(profil, ilan, bugun = new Date()) {
     })
   }
 
-  const engel = kontroller.some((k) => k.durum === 'uygun-degil')
-  const uyari = kontroller.some((k) => k.durum === 'uyari')
-  const puan = Math.round((kontroller.filter((k) => k.durum === 'uygun').length / kontroller.length) * 100)
-
   return {
     kontroller,
-    puan,
-    genel: engel ? 'uygun-degil' : uyari ? 'kontrol-et' : 'uygun',
+    puan: enIyi.puan,
+    genel: enIyi.genel,
+    kadro: enIyi.kadro,
+    digerKadrolar: adaylar.slice(1).filter((a) => a.genel !== 'uygun-degil').map((a) => a.kadro.ad),
   }
 }

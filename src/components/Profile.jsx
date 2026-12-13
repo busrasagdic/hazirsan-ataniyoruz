@@ -1,13 +1,14 @@
 import { EGITIM_SEVIYELERI, KPSS_TURLERI } from '../lib/eligibility'
+import { AiButton } from './ui'
 
-export default function Profile({ profil, onChange, uygunSayisi, olasiSayisi, onDevam }) {
+export default function Profile({ profil, onChange, hazir, onAnaliz }) {
   const set = (k) => (e) => onChange({ ...profil, [k]: e.target.value })
 
   return (
     <div className="card max-w-2xl space-y-4">
       <div>
         <h2>Profilim</h2>
-        <p className="text-sm text-slate-500">Bilgiler sadece bu tarayıcıda saklanır, hiçbir sunucuya gönderilmez (AI değerlendirmesi hariç).</p>
+        <p className="text-sm text-slate-500">Bilgiler sadece bu tarayıcıda saklanır, hiçbir sunucuya gönderilmez.</p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -50,13 +51,9 @@ export default function Profile({ profil, onChange, uygunSayisi, olasiSayisi, on
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
         <p className="text-xs text-slate-400">Değişiklikler otomatik kaydedilir.</p>
-        <button className="btn-primary" onClick={onDevam} disabled={!profil.egitim}>
-          {!profil.egitim
-            ? 'Önce eğitim düzeyini seç'
-            : uygunSayisi > 0
-              ? `İlanları gör · ${uygunSayisi} tanesi sana uygun →`
-              : `İlanları gör · ${olasiSayisi} ilan sana uygun olabilir →`}
-        </button>
+        <AiButton onClick={onAnaliz} disabled={!profil.egitim || !hazir}>
+          {!profil.egitim ? 'Önce eğitim düzeyini seç' : hazir ? 'Yapay zekâ ile analiz et' : 'İlanlar yükleniyor…'}
+        </AiButton>
       </div>
     </div>
   )

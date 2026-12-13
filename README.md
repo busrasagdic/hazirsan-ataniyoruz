@@ -23,14 +23,14 @@ Kamu ilanları uzun ve resmî metinlerdir. Aday; eğitim, bölüm, KPSS türü, 
 ## Nasıl çalışır?
 
 1. **Profilini gir.** Eğitim düzeyi, bölüm, KPSS türü ve puanı, doğum yılı, tercih ettiğin iller.
-2. **İlanlara bak.** Son 30 günün resmî ilanları uygunluk puanına göre sıralanır.
+2. **Yapay zekâ ile analiz et.** Yapay zekânın ilan metinlerinden çıkardığı şartlar profilinle karşılaştırılır, sana uyan kadrolar hemen altta listelenir.
 3. **Sonucu gör.** Her ilan *Uygun*, *Kontrol et* veya *Uygun değil* olarak işaretlenir; hangi şartın neden uyduğu ya da uymadığı ilanın detayında yazar.
 
 ## Özellikler
 
 - Eğitim, bölüm, KPSS, yaş, son başvuru tarihi ve il kontrolü
 - Kurum, kadro veya ile göre arama ve uygunluk filtreleri
-- [kamuilan.sbb.gov.tr](https://kamuilan.sbb.gov.tr) üzerinden günlük ilan toplama
+- [kamuilan.sbb.gov.tr](https://kamuilan.sbb.gov.tr) ilanlarından yapay zeka ile kadro kadro şart çıkarma
 - Üyelik yok; profil bilgileri yalnızca senin tarayıcında saklanır
 - İsteğe bağlı: Gemini anahtarıyla lokalde çalıştırıldığında ilan bazında yapay zeka yorumu
 
@@ -58,15 +58,13 @@ Ardından `http://localhost:5173/hazirsan-ataniyoruz/` adresini aç.
 
 Yapay zeka yorumunu denemek istersen `.env.example` dosyasını `.env.local` adıyla kopyala ve kendi Gemini anahtarını yaz. Bu adım olmadan da uygulama çalışır.
 
-## İlan verisi
+## İlan verisi nasıl hazırlanıyor?
 
-`scraper/scrape.py` her gün GitHub Actions ile çalışır:
+1. **Toplama:** `python scraper/scrape.py --topla` son 30 günün ilanlarını Kamu İlan Portalı'ndan okur ve PDF metinlerini `scraper/bekleyen.json` dosyasına yazar. Portal, GitHub sunucularından gelen istekleri kabul etmediği için bu adım yerelde çalıştırılır. Taranmış PDF'ler için `poppler` ve `tesseract` (Türkçe dil paketi) gerekir.
+2. **Yapay zeka ile okuma:** Dosya gönderildiğinde GitHub Actions metinleri Gemini'ye okutur; her kadronun eğitim, bölüm, KPSS, asgari puan, yaş ve ek şartlarını çıkarıp `public/data/ilanlar.json` dosyasına yazar.
+3. **Analiz:** Kullanıcı "Yapay zekâ ile analiz et" düğmesine bastığında profili bu şartlarla tarayıcıda karşılaştırılır. Profil bilgisi hiçbir yere gönderilmez.
 
-1. Kamu İlan Portalı'ndaki ilan akışını okur.
-2. Yeni ilanların PDF'lerinden eğitim, bölüm, KPSS, yaş ve kontenjan bilgilerini çıkarır.
-3. Sonucu `public/data/ilanlar.json` dosyasına yazar ve 30 günden eski ilanları siler.
-
-Bu adımda kullanılan `GEMINI_API_KEY`, GitHub Actions secret olarak saklanır; koda ve yayınlanan siteye eklenmez.
+`GEMINI_API_KEY`, GitHub Actions secret olarak saklanır; koda ve yayınlanan siteye eklenmez.
 
 ## Proje yapısı
 
@@ -77,7 +75,7 @@ src/
   lib/eligibility.js  Uygunluk kuralları
   lib/ai.js           Gemini bağlantısı
   lib/storage.js      LocalStorage yardımcıları
-scraper/scrape.py     Günlük ilan toplayıcı
+scraper/scrape.py     İlan toplayıcı ve şart çıkarma
 public/data/          Toplanan ilanlar
 ```
 

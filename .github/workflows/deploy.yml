@@ -1,9 +1,9 @@
-# Hazırsan Atanıyoruz: günlük ilan toplama + GitHub Pages yayını
-#  - Her gün 06:15 (Türkiye saati) kamuilan.sbb.gov.tr'deki ilanları toplar (sadece son 30 gün),
-#    yeni ilanların PDF'lerini Gemini ile özetler ve public/data/ilanlar.json'u günceller.
-#  - main dalına her push'ta ve elle çalıştırmada siteyi derleyip yayınlar.
-# İlk seferde: Settings > Pages > Source = "GitHub Actions" seçilmeli.
-name: Topla ve yayınla
+# Hazırsan Atanıyoruz: ilan şartlarını yapay zeka ile çıkarma + derleme
+#  - scraper/bekleyen.json içindeki ilan metinlerini Gemini'ye okutur, şartları
+#    public/data/ilanlar.json'a yazar ve 30 günden eski ilanları siler.
+#  - Metinleri toplamak için: python scraper/scrape.py --topla (portal GitHub sunucularına kapalı).
+#  - Settings > Secrets and variables > Actions > GEMINI_API_KEY gerekir; siteye eklenmez.
+name: İlanları işle ve derle
 
 on:
   schedule:
@@ -11,11 +11,6 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-    inputs:
-      topla:
-        description: "İlanları şimdi topla"
-        type: boolean
-        default: true
 
 permissions:
   contents: write
@@ -27,9 +22,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  topla:
-    # Toplama sadece zamanlanmış çalışmada veya elle istendiğinde yapılır (kullanıcılar tetikleyemez).
-    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.topla)
+  isle:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -39,7 +32,7 @@ jobs:
           cache: pip
           cache-dependency-path: scraper/requirements.txt
       - run: pip install -r scraper/requirements.txt
-      - name: İlanları topla
+      - name: Şartları yapay zeka ile çıkar
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python scraper/scrape.py
@@ -47,19 +40,19 @@ jobs:
         run: |
           git config user.name "hazirsan-ataniyoruz-bot"
           git config user.email "hazirsan-ataniyoruz-bot@users.noreply.github.com"
-          git add public/data/ilanlar.json
-          git diff --cached --quiet || git commit -m "Günlük ilan verisi: $(date -u +%F)"
+          git add public/data/ilanlar.json scraper/bekleyen.json
+          git diff --cached --quiet || git commit -m "İlan verisi: $(date -u +%F)"
           git push
 
   build:
-    needs: topla
-    # Toplama atlansa da (push) derleme çalışsın; toplama hata verirse eski veriyle devam et.
-    if: always() && needs.topla.result != 'cancelled'
+    needs: isle
+    # İşleme hata verirse eski veriyle devam et.
+    if: always() && needs.isle.result != 'cancelled'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main # toplamanın yeni commit'ini al
+          ref: main # işlenen verinin commit'ini al
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -71,6 +64,8 @@ jobs:
           path: dist
 
   deploy:
+    # Pages açıldığında Settings > Variables > PAGES_ACIK = true yapılır.
+    if: always() && needs.build.result == 'success' && vars.PAGES_ACIK == 'true'
     needs: build
     runs-on: ubuntu-latest
     environment:

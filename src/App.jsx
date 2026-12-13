@@ -6,6 +6,7 @@ import { basliktanSart } from './lib/baslik'
 import { ornekIlanlar } from './data/sampleListings'
 import Profile from './components/Profile'
 import Listings from './components/Listings'
+import Analiz from './components/Analiz'
 import { SparkleIcon } from './components/ui'
 
 const BOS_PROFIL = { ad: '', egitim: '', bolum: '', kpssTuru: '', kpssPuani: '', dogumYili: '', iller: '' }
@@ -31,6 +32,7 @@ export default function App() {
   const [benim, setBenim] = useStoredState('benim-ilanlarim', [])
   const [gizli, setGizli] = useStoredState('gizli-ilanlar', [])
   const [veri, setVeri] = useState({ durum: 'yukleniyor', ilanlar: [], guncelleme: '' })
+  const [analiz, setAnaliz] = useState(false)
   const [, setTik] = useState(0) // AI hakkı değişince rozeti yenilemek için
 
   useEffect(() => {
@@ -56,8 +58,6 @@ export default function App() {
   }, [ilanlar, profil])
 
   const profilBos = !profil.egitim
-  const uygunSayisi = sonuclar.filter((s) => s.sonuc.genel === 'uygun').length
-  const olasiSayisi = sonuclar.filter((s) => s.sonuc.genel !== 'uygun-degil').length
   const aiHazir = isConfigured(ai)
   const hak = kalanHak()
 
@@ -135,7 +135,10 @@ export default function App() {
           />
         )}
         {sekme === 'profil' && (
-          <Profile profil={profil} onChange={setProfil} uygunSayisi={uygunSayisi} olasiSayisi={olasiSayisi} onDevam={() => setSekme('ilanlar')} />
+          <div className="space-y-4">
+            <Profile profil={profil} onChange={setProfil} hazir={veri.durum !== 'yukleniyor'} onAnaliz={() => setAnaliz(true)} />
+            {analiz && !profilBos && <Analiz sonuclar={sonuclar} profil={profil} onTumu={() => setSekme('ilanlar')} />}
+          </div>
         )}
       </main>
 

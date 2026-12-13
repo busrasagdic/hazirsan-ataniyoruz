@@ -1,11 +1,14 @@
 # -*- coding: utf-8 -*-
 """
-kamuilan.sbb.gov.tr ilan toplayıcı (günde bir kez GitHub Actions ile çalışır).
+kamuilan.sbb.gov.tr ilan toplayıcı.
 
-1. Ana sayfadaki zaman akışından (ul#nav2) ilanları okur: kurum, başlık, yayın günü, başvuru tarihleri.
-2. Son 30 günde yayımlanan her yeni ilanın PDF'ini indirip metne çevirir.
-3. PDF metninden şartları çıkarır: GEMINI_API_KEY varsa Gemini ile, yoksa basit kurallarla.
-4. public/data/ilanlar.json dosyasını yazar (sadece son 30 gün; eski ilanlar silinir).
+python scraper/scrape.py --topla
+    Portala erişebilen bir bilgisayarda çalışır. Son 30 günün yeni ilanlarını okur,
+    PDF metinlerini scraper/bekleyen.json dosyasına yazar. Yapay zeka kullanmaz.
+
+python scraper/scrape.py
+    GitHub Actions'ta çalışır. Bekleyen metinleri Gemini'ye okutup kadro kadro şartları
+    çıkarır, public/data/ilanlar.json dosyasını günceller ve eski ilanları siler.
 
 Daha önce işlenmiş ilanlar tekrar işlenmez (Gemini isteği harcanmaz).
 """
@@ -15,7 +18,10 @@ import io
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 import time
 
 import requests
@@ -24,15 +30,18 @@ from pypdf import PdfReader
 
 BASE = "https://kamuilan.sbb.gov.tr/"
 OUT = os.path.join(os.path.dirname(__file__), "..", "public", "data", "ilanlar.json")
+BEKLEYEN = os.path.join(os.path.dirname(__file__), "bekleyen.json")
 GUN = 30
 GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
 UA = {"User-Agent": "HazirsanAtaniyoruz/1.0 (+https://busrasagdic.github.io/hazirsan-ataniyoruz/; gunluk ilan ozeti)"}
 AYLAR = {"ocak": 1, "şubat": 2, "mart": 3, "nisan": 4, "mayıs": 5, "haziran": 6, "temmuz": 7,
          "ağustos": 8, "eylül": 9, "ekim": 10, "kasım": 11, "aralık": 12}
-EGITIM = ["ortaogretim", "onlisans", "lisans", "yukseklisans"]
-KPSS = ["P3", "P93", "P94", "P1", "P2", "KPSS şartı yok"]
+EGITIM = ["ortaogretim", "onlisans", "lisans", "yukseklisans", "doktora"]
+KPSS = ["P3", "P93", "P94", "P1", "P2"]
 BUGUN = dt.date.today()
+OTURUM = requests.Session()
+OTURUM.headers.update({**UA, "Referer": BASE})
 
 
 def log(*a):
@@ -59,7 +68,7 @@ def tarih(gun, ay_adi, ref=BUGUN):
 
 
 def liste_oku():
-    r = requests.get(BASE, headers=UA, timeout=60)
+    r = OTURUM.get(BASE, timeout=60)
     r.raise_for_status()
     soup = BeautifulSoup(r.text, "html.parser")
     ilanlar = []
@@ -100,34 +109,60 @@ def liste_oku():
     return ilanlar
 
 
+def ocr(icerik):
+    """Taranmış (resim) PDF'lerde metni tesseract ile okur; araçlar yoksa boş döner."""
+    if not (shutil.which("pdftoppm") and shutil.which("tesseract")):
+        return ""
+    with tempfile.TemporaryDirectory() as d:
+        pdf = os.path.join(d, "i.pdf")
+        with open(pdf, "wb") as f:
+            f.write(icerik)
+        subprocess.run(["pdftoppm", "-r", "200", "-l", "8", "-png", pdf, os.path.join(d, "s")], check=True)
+        dil = "tur" if "tur" in subprocess.run(["tesseract", "--list-langs"], capture_output=True, text=True).stdout.split() else "eng"
+        return "\n".join(
+            subprocess.run(["tesseract", os.path.join(d, n), "-", "-l", dil], capture_output=True, text=True).stdout
+            for n in sorted(os.listdir(d)) if n.endswith(".png"))
+
+
 def pdf_metni(url):
-    r = requests.get(url, headers=UA, timeout=90)
+    r = OTURUM.get(url, timeout=90)
     r.raise_for_status()
     if not r.content.startswith(b"%PDF"):
         return ""
-    reader = PdfReader(io.BytesIO(r.content))
     parcalar = []
-    for p in reader.pages[:15]:
+    for p in PdfReader(io.BytesIO(r.content)).pages[:15]:
         try:
             parcalar.append(p.extract_text() or "")
-        except Exception:
-            pass
-    return re.sub(r"[ \t]+", " ", "\n".join(parcalar)).strip()
+        except Exception as e:
+            log("  sayfa okunamadı:", e)
+    metin = "\n".join(parcalar)
+    if len(metin.strip()) < 400:
+        metin = ocr(r.content) or metin
+    return re.sub(r"[ \t]+", " ", metin).strip()
 
 
-PROMPT = """Aşağıda bir kamu personel alım ilanının PDF metni var. SADECE metne dayanarak şu JSON'u döndür, uydurma:
+PROMPT = """Aşağıda bir kamu personel alım ilanının metni var. SADECE metne dayan, uydurma.
+İlandaki her kadroyu/pozisyonu ayrı yaz ve şu JSON'u döndür:
 {
- "kadro": string,             // kısa: "Sözleşmeli Personel (Büro, Mühendis...)" gibi
- "il": string,                // tek il ise adı, birden çoksa "Çeşitli", yoksa ""
- "kontenjan": number|null,
- "egitimDuzeyleri": string[], // sadece şunlar: "ortaogretim","onlisans","lisans","yukseklisans"
- "bolumler": string[],        // en fazla 12 bölüm adı; bölüm şartı yoksa []
- "kpssTuru": string,          // sadece şunlardan biri: "P3","P93","P94","P1","P2","KPSS şartı yok"
- "minPuan": number|null,
- "yasSiniri": number|null,    // üst yaş sınırı
- "ozet": string               // 1-2 cümle, sade Türkçe
+ "ozet": string,                // ilanın 1-2 cümlelik sade özeti
+ "il": string,                  // tek il ise adı, birden çoksa "Çeşitli", yoksa ""
+ "kontenjan": number|null,      // toplam alınacak kişi
+ "kadrolar": [{
+   "ad": string,                // örn. "Büro Personeli", "Dr. Öğr. Üyesi - Anatomi"
+   "adet": number|null,
+   "egitim": string[],          // kabul edilen mezuniyetler: "ortaogretim","onlisans","lisans","yukseklisans","doktora"
+   "bolumler": string[],        // kabul edilen bölüm/program adları, en fazla 20; "herhangi bir bölüm" ise []
+   "kpss": string[],            // istenen puan türleri: "P3","P93","P94","P1","P2"; KPSS istenmiyorsa []
+   "kpssGerekli": boolean|null, // KPSS puanı isteniyor mu; metinden anlaşılmıyorsa null
+   "minPuan": number|null,      // asgari KPSS puanı
+   "yasSiniri": number|null,    // üst yaş sınırı
+   "ekSartlar": string[]        // diğer zorunlu şartlar (ALES, yabancı dil, deneyim, belge, cinsiyet, askerlik...), en fazla 5, kısa
+ }]
 }
-Birden fazla eğitim düzeyi/puan türü varsa: eğitim düzeylerinin hepsini yaz, kpssTuru olarak en sık geçeni yaz.
+Kurallar:
+- En fazla 30 kadro yaz. Şartları aynı olan kadroları tek satırda birleştir.
+- "egitim" için yalnız istenen düzeyi yaz; metin "en az lisans" diyorsa "lisans","yukseklisans","doktora" yaz.
+- Her ilanda geçen genel şartları (vatandaşlık, 657 sayılı Kanun 48. madde, sabıka, sağlık) ekSartlar'a yazma.
 
 KURUM: {kurum}
 BAŞLIK: {baslik}
@@ -139,14 +174,14 @@ METİN:
 def gemini(kurum, baslik, metin):
     global MODEL
     body = {
-        "contents": [{"role": "user", "parts": [{"text": PROMPT.replace("{kurum}", kurum).replace("{baslik}", baslik).replace("{metin}", metin[:14000])}]}],
+        "contents": [{"role": "user", "parts": [{"text": PROMPT.replace("{kurum}", kurum).replace("{baslik}", baslik).replace("{metin}", metin[:40000])}]}],
         "generationConfig": {"temperature": 0.1, "responseMimeType": "application/json"},
     }
-    for deneme in range(3):
+    for deneme in range(4):
         r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent",
                           headers={"x-goog-api-key": GEMINI_KEY, "Content-Type": "application/json"},
-                          json=body, timeout=120)
-        if r.status_code == 429:
+                          json=body, timeout=180)
+        if r.status_code in (429, 500, 503):
             time.sleep(20 * (deneme + 1))
             continue
         if r.status_code == 404 or (r.status_code >= 400 and "no longer available" in r.text):
@@ -159,7 +194,7 @@ def gemini(kurum, baslik, metin):
         t = "".join(p.get("text", "") for p in r.json()["candidates"][0]["content"]["parts"])
         t = re.sub(r"```(json)?", "", t).strip()
         return json.loads(t[t.find("{"): t.rfind("}") + 1])
-    raise RuntimeError("Gemini kota/hata")
+    raise RuntimeError(f"Gemini yanıt vermedi ({r.status_code})")
 
 
 def model_bul():
@@ -174,86 +209,106 @@ def model_bul():
     return adlar[0] if adlar else None
 
 
-def kural_ile(metin):
-    """Gemini yoksa/başarısızsa basit kurallarla çıkarım."""
-    k = kucuk(metin)
-    egitim = []
-    if re.search(r"ortaöğretim|lise mezunu", k): egitim.append("ortaogretim")
-    if re.search(r"ön ?lisans", k): egitim.append("onlisans")
-    if re.search(r"(?<!ön )(?<!önlisans )lisans", k.replace("ön lisans", "").replace("önlisans", "").replace("yüksek lisans", "")): egitim.append("lisans")
-    if "yüksek lisans" in k: egitim.append("yukseklisans")
-    turler = re.findall(r"kpss\s*-?\s*p\s*(94|93|3|1|2)\b", k)
-    kpss = ("P" + max(set(turler), key=turler.count)) if turler else ("KPSS şartı yok" if "kpss" not in k else "")
-    yas = re.search(r"(\d{2})\s*yaşını\s*(doldurmamış|bitirmemiş)", k)
-    puan = re.search(r"en az\s*(\d{2}(?:[.,]\d+)?)\s*(?:\(.*?\)\s*)?puan", k)
-    return {"egitimDuzeyleri": egitim, "kpssTuru": kpss, "yasSiniri": int(yas.group(1)) if yas else None,
-            "minPuan": float(puan.group(1).replace(",", ".")) if puan else None, "bolumler": [], "il": "", "kontenjan": None,
-            "kadro": "", "ozet": ""}
+def sayi(v, tip=int):
+    try:
+        return tip(v) if v not in (None, "") else None
+    except (TypeError, ValueError):
+        return None
 
 
 def temizle(d):
-    d["egitimDuzeyleri"] = [e for e in (d.get("egitimDuzeyleri") or []) if e in EGITIM]
-    if d.get("kpssTuru") not in KPSS:
-        d["kpssTuru"] = ""
-    d["bolumler"] = [str(b)[:80] for b in (d.get("bolumler") or [])][:12]
-    for k in ("kontenjan", "yasSiniri"):
-        try:
-            d[k] = int(d[k]) if d.get(k) not in (None, "") else None
-        except (TypeError, ValueError):
-            d[k] = None
-    try:
-        d["minPuan"] = float(d["minPuan"]) if d.get("minPuan") not in (None, "") else None
-    except (TypeError, ValueError):
-        d["minPuan"] = None
-    return d
+    kadrolar = []
+    for k in (d.get("kadrolar") or [])[:30]:
+        kpss = [x for x in (k.get("kpss") or []) if x in KPSS]
+        gerekli = k.get("kpssGerekli")
+        kadrolar.append({
+            "ad": str(k.get("ad") or "")[:120],
+            "adet": sayi(k.get("adet")),
+            "egitim": [e for e in (k.get("egitim") or []) if e in EGITIM],
+            "bolumler": [str(b)[:90] for b in (k.get("bolumler") or [])][:20],
+            "kpss": kpss,
+            "kpssGerekli": True if kpss else (gerekli if isinstance(gerekli, bool) else None),
+            "minPuan": sayi(k.get("minPuan"), float),
+            "yasSiniri": sayi(k.get("yasSiniri")),
+            "ekSartlar": [str(x)[:160] for x in (k.get("ekSartlar") or [])][:5],
+        })
+    return {"ozet": str(d.get("ozet") or "")[:400], "il": str(d.get("il") or "")[:40],
+            "kontenjan": sayi(d.get("kontenjan")), "kadrolar": kadrolar}
 
 
-def main():
+def oku(yol, bos):
+    if not os.path.exists(yol):
+        return bos
+    with open(yol, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def yaz(yol, veri):
+    os.makedirs(os.path.dirname(os.path.abspath(yol)), exist_ok=True)
+    with open(yol, "w", encoding="utf-8") as f:
+        json.dump(veri, f, ensure_ascii=False, indent=1)
+        f.write("\n")
+
+
+def topla():
     sinir = BUGUN - dt.timedelta(days=GUN)
-    eski = {}
-    if os.path.exists(OUT):
-        with open(OUT, encoding="utf-8") as f:
-            eski = {i["id"]: i for i in json.load(f).get("ilanlar", [])}
+    islenmis = {i["id"] for i in oku(OUT, {}).get("ilanlar", []) if i.get("kadrolar")}
     liste = [i for i in liste_oku() if dt.date.fromisoformat(i["yayin"]) >= sinir]
-    log(f"Ana sayfada son {GUN} günde {len(liste)} ilan; önceden işlenmiş: {sum(i['id'] in eski for i in liste)}")
-
-    sonuc, yeni_sayisi = [], 0
+    if not liste:
+        sys.exit("Hiç ilan okunamadı; sayfa yapısı değişmiş olabilir.")
+    onceki = {i["id"]: i for i in oku(BEKLEYEN, [])}
+    sonuc = []
     for i in liste:
-        if i["id"] in eski and eski[i["id"]].get("islendi"):
-            sonuc.append({**eski[i["id"]], **{k: i[k] for k in ("kaynakUrl", "sonBasvuru", "baslangic", "iptal")}})
-            continue
-        yeni_sayisi += 1
-        kayit = {**i, "kadro": i["baslik"], "il": "", "kontenjan": None, "egitimDuzeyleri": [], "bolumler": [],
-                 "kpssTuru": "", "minPuan": None, "yasSiniri": None, "ozet": "", "islendi": False, "kaynak": "kamuilan.sbb.gov.tr"}
-        try:
-            metin = "" if i["iptal"] else pdf_metni(i["kaynakUrl"])
-            if metin:
-                cikti = None
-                if GEMINI_KEY:
-                    try:
-                        cikti = gemini(i["kurum"], i["baslik"], metin)
-                        time.sleep(4)  # ücretsiz kotayı zorlamamak için
-                    except Exception as e:
-                        log("  gemini hatası:", e)
-                cikti = cikti or kural_ile(metin)
-                cikti = temizle(cikti)
-                kayit.update({k: v for k, v in cikti.items() if v not in (None, "", [])})
-                kayit["islendi"] = True
-            log(("✓ " if kayit["islendi"] else "· ") + f"{i['kurum']} — {i['baslik'][:60]}")
-        except Exception as e:
-            log("✗", i["kurum"], e)
-        time.sleep(1.5)  # kaynağa nazik ol
-        sonuc.append(kayit)
+        metin = onceki.get(i["id"], {}).get("metin", "")
+        if not metin and not i["iptal"] and i["id"] not in islenmis:
+            try:
+                metin = pdf_metni(i["kaynakUrl"])
+            except Exception as e:
+                log("✗", i["kurum"], e)
+            time.sleep(1.5)  # kaynağa nazik ol
+        log(f"{len(metin):6} harf  {i['kurum'][:45]} | {i['baslik'][:50]}")
+        sonuc.append({**i, "metin": metin})
+    yaz(BEKLEYEN, sonuc)
+    log(f"{len(sonuc)} ilan, {sum(bool(i['metin']) for i in sonuc)} metin yazıldı")
 
-    sonuc.sort(key=lambda x: (x["yayin"], x["kurum"]), reverse=True)
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    with open(OUT, "w", encoding="utf-8") as f:
-        json.dump({"guncelleme": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"),
-                   "kaynak": BASE, "gun": GUN, "ilanlar": sonuc}, f, ensure_ascii=False, indent=1)
-    log(f"Yazıldı: {len(sonuc)} ilan ({yeni_sayisi} yeni işlendi)")
-    if not sonuc and not eski:
-        sys.exit("Hiç ilan okunamadı — sayfa yapısı değişmiş olabilir.")
+
+def isle():
+    sinir = (BUGUN - dt.timedelta(days=GUN)).isoformat()
+    eski = {i["id"]: i for i in oku(OUT, {}).get("ilanlar", [])}
+    bekleyen = oku(BEKLEYEN, [])
+    if bekleyen and not GEMINI_KEY:
+        sys.exit("GEMINI_API_KEY tanımlı değil.")
+    sonuc = dict(eski)
+    kalan, yeni = [], 0
+    for i in bekleyen:
+        metin = i.pop("metin", "")
+        kayit = {**eski.get(i["id"], {}), **i, "kaynak": "kamuilan.sbb.gov.tr"}
+        if metin and not kayit.get("kadrolar"):
+            try:
+                kayit.update(temizle(gemini(i["kurum"], i["baslik"], metin)))
+                kayit["islendi"] = bool(kayit["kadrolar"])
+                yeni += 1
+                log(f"✓ {len(kayit['kadrolar']):2} kadro  {i['kurum'][:45]} | {i['baslik'][:50]}")
+            except Exception as e:
+                log("✗", i["kurum"], "|", e)
+            if not kayit.get("kadrolar"):
+                kalan.append({**i, "metin": metin})
+            time.sleep(4)  # ücretsiz kotayı zorlamamak için
+        kayit.setdefault("islendi", False)
+        for k in ("egitimDuzeyleri", "bolumler", "kpssTuru", "minPuan", "yasSiniri", "kadro"):
+            kayit.pop(k, None)
+        sonuc[i["id"]] = kayit
+    ilanlar = [i for i in sonuc.values() if i["yayin"] >= sinir]
+    if len(ilanlar) == len(eski) and not bekleyen:
+        log("Yeni ilan yok.")
+        return
+    ilanlar.sort(key=lambda x: (x["yayin"], x["kurum"]), reverse=True)
+    onceki = oku(OUT, {})
+    yaz(OUT, {"guncelleme": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes") if bekleyen else onceki.get("guncelleme", ""),
+              "kaynak": BASE, "gun": GUN, "ilanlar": ilanlar})
+    yaz(BEKLEYEN, kalan)
+    log(f"Yazıldı: {len(ilanlar)} ilan; {yeni} yeni işlendi; {len(kalan)} bekliyor")
 
 
 if __name__ == "__main__":
-    main()
+    topla() if "--topla" in sys.argv else isle()
