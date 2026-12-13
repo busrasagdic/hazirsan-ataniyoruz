@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useStoredState } from './lib/storage'
 import { AI as ai, isConfigured, kalanHak, GUNLUK_LIMIT } from './lib/ai'
 import { checkEligibility } from './lib/eligibility'
+import { basliktanSart } from './lib/baslik'
 import { ornekIlanlar } from './data/sampleListings'
 import Profile from './components/Profile'
 import Listings from './components/Listings'
@@ -43,7 +44,7 @@ export default function App() {
   }, [])
 
   // Resmî veri gelmezse örnek (kurgusal) ilanlar gösterilir.
-  const resmi = veri.durum === 'hazir' ? veri.ilanlar : veri.durum === 'yukleniyor' ? [] : ornekIlanlar()
+  const resmi = veri.durum === 'hazir' ? veri.ilanlar.map(basliktanSart) : veri.durum === 'yukleniyor' ? [] : ornekIlanlar()
   const ilanlar = useMemo(() => [...benim, ...resmi].filter((i) => !gizli.includes(i.id)), [benim, resmi, gizli])
 
   // Her ilan için uygunluk sonucunu hesapla, en uygundan başlayarak sırala.
@@ -56,6 +57,7 @@ export default function App() {
 
   const profilBos = !profil.egitim
   const uygunSayisi = sonuclar.filter((s) => s.sonuc.genel === 'uygun').length
+  const olasiSayisi = sonuclar.filter((s) => s.sonuc.genel !== 'uygun-degil').length
   const aiHazir = isConfigured(ai)
   const hak = kalanHak()
 
@@ -133,7 +135,7 @@ export default function App() {
           />
         )}
         {sekme === 'profil' && (
-          <Profile profil={profil} onChange={setProfil} uygunSayisi={uygunSayisi} onDevam={() => setSekme('ilanlar')} />
+          <Profile profil={profil} onChange={setProfil} uygunSayisi={uygunSayisi} olasiSayisi={olasiSayisi} onDevam={() => setSekme('ilanlar')} />
         )}
       </main>
 
