@@ -1,104 +1,94 @@
-# Hazırsan Atanıyoruz — Yapay Zeka Destekli Kamu İlanı Eşleştirici
+<p align="center">
+  <a href="https://busrasagdic.github.io/hazirsan-ataniyoruz/"><img src="docs/logo.svg" width="88" alt="Büşra Sağdıç logosu"></a>
+</p>
 
-Kamu personel alım ilanlarını kişinin profiline (eğitim, bölüm, KPSS, yaş, il tercihi) göre değerlendiren ve yapay zeka ile yorumlayan bir web uygulaması.
+<h1 align="center">Hazırsan Atanıyoruz</h1>
 
-**Canlı:** https://busrasagdic.github.io/hazirsan-ataniyoruz/
+<p align="center">
+  Kamu personel alım ilanlarını profiline göre değerlendiren ücretsiz web uygulaması.
+</p>
+
+<p align="center">
+  <a href="https://busrasagdic.github.io/hazirsan-ataniyoruz/"><strong>Uygulamayı aç</strong></a>
+  ·
+  <a href="https://busrasagdic.github.io/">Portfolyo</a>
+</p>
 
 ![Hazırsan Atanıyoruz ekran görüntüsü](docs/screenshot.png)
 
+## Neden?
+
+Kamu ilanları uzun ve resmî metinlerdir. Aday; eğitim, bölüm, KPSS türü, puan, yaş ve tarih şartlarını her ilan için tek tek kontrol etmek zorunda kalır. Hazırsan Atanıyoruz bu kontrolü profiline bakarak yapar ve sana uyan ilanları öne çıkarır.
+
+## Nasıl çalışır?
+
+1. **Profilini gir.** Eğitim düzeyi, bölüm, KPSS türü ve puanı, doğum yılı, tercih ettiğin iller.
+2. **İlanlara bak.** Son 30 günün resmî ilanları uygunluk puanına göre sıralanır.
+3. **Sonucu gör.** Her ilan *Uygun*, *Kontrol et* veya *Uygun değil* olarak işaretlenir; hangi şartın neden uyduğu ya da uymadığı ilanın detayında yazar.
+
 ## Özellikler
 
-- **Profil:** Eğitim düzeyi, bölüm, KPSS puan türü ve puanı, doğum yılı, tercih edilen iller. Veriler tarayıcıda (LocalStorage) saklanır.
-- **Uygunluk kontrolü:** Her ilan için eğitim, bölüm, KPSS, yaş, son başvuru tarihi ve il kontrolleri yapılır. Sonuç *Uygun / Kontrol et / Uygun değil* olarak ve yüzde puanla gösterilir. Yapay zeka olmadan da çalışır.
-- **AI ile ilan ekleme:** İlan metni yapıştırılır; yapay zeka kurum, kadro, eğitim, bölüm, KPSS, yaş sınırı ve tarihi çıkarıp formu doldurur.
-- **AI değerlendirme:** Her ilan kartında "AI ile değerlendir" butonu, profil ile ilanı karşılaştırıp sade bir yorum yazar.
-- **AI Asistan:** Profili ve kayıtlı ilanları bilen sohbet asistanı ("Bana en uygun 3 ilan hangisi?").
-- **Günlük resmî ilan verisi:** GitHub Actions her gün kamuilan.sbb.gov.tr'deki ilanları ve PDF'lerini toplar, Gemini ile şartları çıkarır; sitede yalnızca son 30 günün ilanları tutulur.
-- **Kullanım sınırı:** Her kullanıcı (tarayıcı) günde en fazla 10 yapay zekâ isteği gönderebilir.
+- Eğitim, bölüm, KPSS, yaş, son başvuru tarihi ve il kontrolü
+- Kurum, kadro veya ile göre arama ve uygunluk filtreleri
+- [kamuilan.sbb.gov.tr](https://kamuilan.sbb.gov.tr) üzerinden günlük ilan toplama
+- Üyelik yok; profil bilgileri yalnızca senin tarayıcında saklanır
+- İsteğe bağlı: Gemini anahtarıyla lokalde çalıştırıldığında ilan bazında yapay zeka yorumu
 
-## Kullanılan teknolojiler
+## Teknolojiler
 
-| Alan | Teknoloji |
+| Alan | Kullanılan |
 | --- | --- |
-| Arayüz | React 19 + Vite |
+| Arayüz | React 19, Vite |
 | Stil | Tailwind CSS 4 |
-| Veri | LocalStorage (sunucu yok) |
-| Yapay zeka | Google Gemini API (gemini-3.5-flash-lite, otomatik model yedeği) |
-| Veri toplama | Python (requests, BeautifulSoup, pypdf) + GitHub Actions zamanlayıcı |
-| Yayın | GitHub Pages + GitHub Actions |
+| Veri saklama | LocalStorage |
+| İlan toplama | Python (requests, BeautifulSoup, pypdf), GitHub Actions |
+| Yapay zeka | Google Gemini API |
+| Yayın | GitHub Pages |
 
-## Kurulum (lokalde çalıştırma)
+## Kurulum
 
 ```bash
 git clone https://github.com/busrasagdic/hazirsan-ataniyoruz.git
 cd hazirsan-ataniyoruz
 npm install
-cp .env.example .env.local   # içine kendi Gemini key'ini yaz (isteğe bağlı)
 npm run dev
 ```
 
-Tarayıcıda `http://localhost:5173/hazirsan-ataniyoruz/` adresini aç.
+Ardından `http://localhost:5173/hazirsan-ataniyoruz/` adresini aç.
 
-## GitHub Pages'e yayınlama
+Yapay zeka yorumunu denemek istersen `.env.example` dosyasını `.env.local` adıyla kopyala ve kendi Gemini anahtarını yaz. Bu adım olmadan da uygulama çalışır.
 
-1. **Settings → Secrets and variables → Actions → New repository secret**
-   Ad: `GEMINI_API_KEY`, değer: Google AI Studio'dan alınan key.
-2. **Settings → Pages → Build and deployment → Source:** `GitHub Actions` seç.
-3. `main` dalına push et. `.github/workflows/deploy.yml` projeyi derleyip yayınlar.
+## İlan verisi
 
-> Ücretsiz GitHub hesabında Pages yalnızca **public** repolarda çalışır.
+`scraper/scrape.py` her gün GitHub Actions ile çalışır:
 
-### Gemini key güvenliği
+1. Kamu İlan Portalı'ndaki ilan akışını okur.
+2. Yeni ilanların PDF'lerinden eğitim, bölüm, KPSS, yaş ve kontenjan bilgilerini çıkarır.
+3. Sonucu `public/data/ilanlar.json` dosyasına yazar ve 30 günden eski ilanları siler.
 
-GitHub Pages statik bir site olduğu için koda giren key, yayınlanan JavaScript dosyasında görülebilir. Bu yüzden `GEMINI_API_KEY` yalnızca günlük ilan toplama adımında (GitHub Actions) kullanılır ve yayınlanan siteye eklenmez. Arayüzdeki yapay zeka özellikleri lokalde, `.env.local` içindeki key ile çalışır.
-
-## Günlük ilan toplama
-
-`.github/workflows/deploy.yml` her gün 06:15'te (TR) `scraper/scrape.py` dosyasını çalıştırır:
-
-1. kamuilan.sbb.gov.tr ana sayfasındaki ilan akışını okur (kurum, başlık, yayın ve son başvuru tarihi).
-2. Son 30 günde yayımlanan **yeni** ilanların PDF'ini indirip metne çevirir.
-3. `GEMINI_API_KEY` ile eğitim, bölüm, KPSS türü, asgari puan, yaş sınırı ve kontenjanı çıkarır (Gemini yoksa basit kurallarla).
-4. `public/data/ilanlar.json` dosyasını günceller, 30 günden eski ilanları siler ve siteyi yeniden yayınlar.
-
-Toplama yalnızca zamanlanmış çalışmada veya Actions sekmesinden elle başlatılır; site ziyaretçileri tetikleyemez. Elle çalıştırmak için: **Actions → Topla ve yayınla → Run workflow**.
-
-## Kullanım sınırı
-
-Yapay zekâ özellikleri (ilan değerlendirme, metinden çıkarma, asistan) kullanıcı başına günde 10 istekle sınırlıdır. Statik sitede ziyaretçinin IP adresi görülemediği için sınır tarayıcıda tutulur; IP bazlı kesin sınır için sunucu tarafında bir proxy (ör. Supabase Edge Function) gerekir.
+Bu adımda kullanılan `GEMINI_API_KEY`, GitHub Actions secret olarak saklanır; koda ve yayınlanan siteye eklenmez.
 
 ## Proje yapısı
 
 ```
 src/
-  App.jsx                  Sekmeler ve uygulama durumu
-  components/
-    Listings.jsx           İlan listesi, uygunluk halkası, AI değerlendirme
-    AddListing.jsx         Metinden AI ile ilan çıkarma + form
-    Assistant.jsx          AI sohbet asistanı
-    Profile.jsx            Profil formu
-    ui.jsx                 Ortak AI bileşenleri (buton, kart, yükleniyor)
-  lib/
-    ai.js                  Gemini çağrıları, model yedeği, günlük kullanım sınırı
-    prompts.js             Yapay zeka istemleri
-    eligibility.js         Kural tabanlı uygunluk kontrolü
-    storage.js             LocalStorage yardımcıları
-  data/sampleListings.js   Kurgusal örnek ilanlar (veri yoksa gösterilir)
-scraper/scrape.py          Günlük ilan toplayıcı
-public/data/ilanlar.json   Son 30 günün ilanları (otomatik güncellenir)
+  App.jsx             Sekmeler ve uygulama durumu
+  components/         Profil, ilan listesi ve ortak arayüz parçaları
+  lib/eligibility.js  Uygunluk kuralları
+  lib/ai.js           Gemini bağlantısı
+  lib/storage.js      LocalStorage yardımcıları
+scraper/scrape.py     Günlük ilan toplayıcı
+public/data/          Toplanan ilanlar
 ```
 
-## Yapay zeka geliştirme sürecinde nasıl kullanıldı?
+## Yapay zeka kullanımı
 
-| Aşama | Kullanım |
-| --- | --- |
-| Planlama | Uygulama fikri, ekranlar (İlanlar, Asistan, İlan Ekle, Profil, Ayarlar) ve veri modeli (profil/ilan alanları) yapay zeka ile birlikte planlandı. |
-| Bileşen üretimi | React bileşenlerinin ilk taslakları yapay zekaya yazdırıldı, sonra gözden geçirilip düzenlendi. |
-| İstem tasarımı | İlandan JSON çıkarma ve uygunluk yorumu istemleri yapay zeka ile denenerek iyileştirildi (uydurma bilgi yasağı, sabit JSON şeması). |
-| Hata ayıklama | Örnek: Asistan sekmesinde mesaj gönderince sayfanın boşalması. Neden: `useEffect` içinde `scrollIntoView` sonucunun döndürülmesi; düzeltildi. |
-| Stil | Tailwind sınıfları ve AI bileşenlerinin (mor-pembe degrade, "düşünüyor" animasyonu) tasarımı için öneri alındı. |
-| Dokümantasyon | Bu README'nin taslağı yapay zeka ile hazırlandı. |
+Geliştirme sürecinde planlama, ilk kod taslakları, istem tasarımı ve hata ayıklama adımlarında yapay zekadan destek alındı.
 
 ## Uyarı
 
-Örnek ilanlar **kurgusaldır**. Uygulamanın sonuçları bilgilendirme amaçlıdır; başvuru öncesi resmi ilan metni, [kamuilan.sbb.gov.tr](https://kamuilan.sbb.gov.tr) ve [ÖSYM](https://www.osym.gov.tr) duyuruları kontrol edilmelidir.
+Sonuçlar bilgilendirme amaçlıdır. Başvurudan önce resmî ilan metnini ve [ÖSYM](https://www.osym.gov.tr) duyurularını kontrol et.
+
+---
+
+Hazırlayan: [Büşra Sağdıç](https://busrasagdic.github.io/)
