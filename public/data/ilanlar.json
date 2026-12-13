@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-13T01:00+00:00",
+ "guncelleme": "2026-12-13T01:06+00:00",
  "kaynak": "https://kamuilan.sbb.gov.tr/",
  "gun": 30,
  "ilanlar": [
@@ -656,7 +656,7 @@
    "kaynakUrl": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=rr6ieh1njBTxr6o4sKYAm3F%2f9L7pHLZxtUgciyYoQguQ1WzsE8dLSc8HSITUvLX4HabUafW0qleu0vGi8LwM5YSjjWv1%2baia8%2b6dqYM0YKEOHMaA9OLmKlN6qDCIMOlE",
    "iptal": false,
    "kaynak": "kamuilan.sbb.gov.tr",
-   "ozet": "Tarım ve Orman Bakanlığı taşra birimlerinde istihdam edilmek üzere KPSS puan sırasına göre 128 sözleşmeli personel alımı yapılacaktır.",
+   "ozet": "Tarım ve Orman Bakanlığı teşkilatına 657 sayılı Kanun'un 4/B maddesi kapsamında KPSS puan sırasına göre toplam 128 sözleşmeli personel alınacaktır.",
    "il": "Çeşitli",
    "kontenjan": 128,
    "kadrolar": [],
@@ -1287,7 +1287,7 @@
    "kaynakUrl": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=iGQRatMn22IflllUFynmXxgV13aOmZTgYkUG7W08FJh0miJ9yn0I3d2O5KaVIZ%2fcoyiVO9nP9N1AsE3dhHLiLHnBCXWYsq4%2fLqaBufKTDhXxGFfAOIYMeylBsmYO9GIt",
    "iptal": false,
    "kaynak": "kamuilan.sbb.gov.tr",
-   "ozet": "Mersin Üniversitesi Rektörlüğü tarafından yayımlanan öğretim elemanı ilanına ait sınav takviminin düzeltildiğini bildiren düzeltme ilanıdır.",
+   "ozet": "Mersin Üniversitesi Rektörlüğü tarafından daha önce yayımlanan öğretim elemanı ilanının sınav takviminde düzeltme yapıldığına dair düzeltme ilanıdır.",
    "il": "Mersin",
    "kontenjan": null,
    "kadrolar": [],
@@ -2320,7 +2320,7 @@
    "kaynakUrl": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=3asHdOvm7TJc5AwaDsdQTi9v3C8ptqfuVJyMNQWI2OK2spsJeUxCBG%2fsq1XXviu8mVVyZAl972hvo8cNX3qi1r2Eqy0KNeC52bjtnFraa23tcfWSdq8KUnXjs%2fsgOgcr",
    "iptal": false,
    "kaynak": "kamuilan.sbb.gov.tr",
-   "ozet": "Munzur Üniversitesi Rektörlüğü tarafından 657 sayılı Kanun'un 4-B maddesi kapsamında sözleşmeli personel alım ilanı yayımlanmıştır.",
+   "ozet": "Munzur Üniversitesi Rektörlüğü tarafından 657 sayılı Kanunun 4-B maddesi kapsamında sözleşmeli personel alım ilanı yayımlanmıştır.",
    "il": "Tunceli",
    "kontenjan": 10,
    "kadrolar": [],
