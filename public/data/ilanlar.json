@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-13T17:30+00:00",
+ "guncelleme": "2026-12-14T19:00+00:00",
  "kaynak": "https://kamuilan.sbb.gov.tr/",
  "gun": 30,
  "ilanlar": [
@@ -656,7 +656,7 @@
    "kaynakUrl": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=rr6ieh1njBTxr6o4sKYAm3F%2f9L7pHLZxtUgciyYoQguQ1WzsE8dLSc8HSITUvLX4HabUafW0qleu0vGi8LwM5YSjjWv1%2baia8%2b6dqYM0YKEOHMaA9OLmKlN6qDCIMOlE",
    "iptal": false,
    "kaynak": "kamuilan.sbb.gov.tr",
-   "ozet": "Tarım ve Orman Bakanlığı taşra birimlerinde istihdam edilmek üzere KPSS puan sıralamasına göre toplam 128 sözleşmeli personel alınacaktır.",
+   "ozet": "Tarım ve Orman Bakanlığı taşra birimlerinde istihdam edilmek üzere 657 sayılı Kanun'un 4/B maddesi kapsamında KPSS puan sırasına göre toplam 128 sözleşmeli personel alımı yapılacaktır.",
    "il": "Çeşitli",
    "kontenjan": 128,
    "kadrolar": [],
@@ -1287,7 +1287,7 @@
    "kaynakUrl": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=iGQRatMn22IflllUFynmXxgV13aOmZTgYkUG7W08FJh0miJ9yn0I3d2O5KaVIZ%2fcoyiVO9nP9N1AsE3dhHLiLHnBCXWYsq4%2fLqaBufKTDhXxGFfAOIYMeylBsmYO9GIt",
    "iptal": false,
    "kaynak": "kamuilan.sbb.gov.tr",
-   "ozet": "Mersin Üniversitesi Rektörlüğü tarafından 03.12.2026 tarihinde yayımlanan öğretim elemanı ilanının sınav takviminde düzeltme yapıldığına dair düzeltme ilanıdır.",
+   "ozet": "Mersin Üniversitesi Rektörlüğü tarafından yayımlanan 03.12.2026 tarihli öğretim elemanı ilanının sınav takviminde düzeltme yapılmıştır.",
    "il": "Mersin",
    "kontenjan": null,
    "kadrolar": [],
@@ -2320,7 +2320,7 @@
    "kaynakUrl": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=3asHdOvm7TJc5AwaDsdQTi9v3C8ptqfuVJyMNQWI2OK2spsJeUxCBG%2fsq1XXviu8mVVyZAl972hvo8cNX3qi1r2Eqy0KNeC52bjtnFraa23tcfWSdq8KUnXjs%2fsgOgcr",
    "iptal": false,
    "kaynak": "kamuilan.sbb.gov.tr",
-   "ozet": "Munzur Üniversitesi Rektörlüğü tarafından 657 sayılı Kanun'un 4/B maddesi kapsamında sözleşmeli personel alımı yapılacağına dair ilan metnidir ancak kadro detayları metinde yer almamaktadır.",
+   "ozet": "Munzur Üniversitesi Rektörlüğü tarafından 657 sayılı Kanunun 4/B maddesi kapsamında sözleşmeli personel alım ilanı yayımlanmıştır.",
    "il": "Tunceli",
    "kontenjan": 10,
    "kadrolar": [],
@@ -14873,103 +14873,6 @@
      "yasSiniri": null,
      "ekSartlar": [
       "YDS veya e-YDS'den en az 70 puan veya eşdeğeri belge"
-     ]
-    }
-   ],
-   "islendi": true
-  },
-  {
-   "id": "9802321025f8",
-   "kurum": "YÜKSEKÖĞRETİM KALİTE KURULU",
-   "baslik": "5 UZMAN YARDIMCISI ALACAK",
-   "yayin": "2026-11-13",
-   "baslangic": "2026-12-01",
-   "sonBasvuru": "2026-12-14",
-   "kaynakUrl": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=rhaUHb%2bsRISjfOnaJ03rKr%2fPIJkYcCYJV6IBTyuMYBWdxhTa6iwTQf9W0m%2bXWM34YPUbmWdI74VvHJMQ5GbO%2bPefknD2xvXmn3jCiHfOT65WUwdr7ZXxb1ruHRmyGWsh",
-   "iptal": false,
-   "kaynak": "kamuilan.sbb.gov.tr",
-   "ozet": "Yükseköğretim Kalite Kurulu Başkanlığı bünyesinde istihdam edilmek üzere toplam 5 uzman yardımcısı alınacaktır.",
-   "il": "Ankara",
-   "kontenjan": 5,
-   "kadrolar": [
-    {
-     "ad": "Yükseköğretim Kalite Kurulu Uzman Yardımcısı",
-     "adet": 1,
-     "egitim": [
-      "lisans",
-      "yukseklisans",
-      "doktora"
-     ],
-     "bolumler": [
-      "İktisat"
-     ],
-     "kpss": [],
-     "kpssGerekli": true,
-     "minPuan": 75.0,
-     "yasSiniri": 35,
-     "ekSartlar": [
-      "2025 veya 2026 yılı KPSS'den en az 75 puan almış olmak"
-     ]
-    },
-    {
-     "ad": "Yükseköğretim Kalite Kurulu Uzman Yardımcısı",
-     "adet": 1,
-     "egitim": [
-      "lisans",
-      "yukseklisans",
-      "doktora"
-     ],
-     "bolumler": [
-      "Kamu Yönetimi",
-      "Siyaset Bilimi ve Kamu Yönetimi"
-     ],
-     "kpss": [],
-     "kpssGerekli": true,
-     "minPuan": 75.0,
-     "yasSiniri": 35,
-     "ekSartlar": [
-      "2025 veya 2026 yılı KPSS'den en az 75 puan almış olmak"
-     ]
-    },
-    {
-     "ad": "Yükseköğretim Kalite Kurulu Uzman Yardımcısı",
-     "adet": 2,
-     "egitim": [
-      "lisans",
-      "yukseklisans",
-      "doktora"
-     ],
-     "bolumler": [
-      "Uluslararası İlişkiler",
-      "Siyaset Bilimi ve Uluslararası İlişkiler"
-     ],
-     "kpss": [],
-     "kpssGerekli": true,
-     "minPuan": 75.0,
-     "yasSiniri": 35,
-     "ekSartlar": [
-      "2025 veya 2026 yılı KPSS'den en az 75 puan almış olmak"
-     ]
-    },
-    {
-     "ad": "Yükseköğretim Kalite Kurulu Uzman Yardımcısı",
-     "adet": 1,
-     "egitim": [
-      "lisans",
-      "yukseklisans",
-      "doktora"
-     ],
-     "bolumler": [
-      "İletişim Fakültesi"
-     ],
-     "kpss": [
-      "P3"
-     ],
-     "kpssGerekli": true,
-     "minPuan": 75.0,
-     "yasSiniri": 35,
-     "ekSartlar": [
-      "2025 veya 2026 yılı KPSS'den en az 75 puan almış olmak"
      ]
     }
    ],
