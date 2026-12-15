@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-14T19:00+00:00",
+ "guncelleme": "2026-12-15T22:57+00:00",
  "kaynak": "https://kamuilan.sbb.gov.tr/",
  "gun": 30,
  "ilanlar": [
@@ -656,7 +656,7 @@
    "kaynakUrl": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=rr6ieh1njBTxr6o4sKYAm3F%2f9L7pHLZxtUgciyYoQguQ1WzsE8dLSc8HSITUvLX4HabUafW0qleu0vGi8LwM5YSjjWv1%2baia8%2b6dqYM0YKEOHMaA9OLmKlN6qDCIMOlE",
    "iptal": false,
    "kaynak": "kamuilan.sbb.gov.tr",
-   "ozet": "Tarım ve Orman Bakanlığı taşra birimlerinde istihdam edilmek üzere 657 sayılı Kanun'un 4/B maddesi kapsamında KPSS puan sırasına göre toplam 128 sözleşmeli personel alımı yapılacaktır.",
+   "ozet": "Tarım ve Orman Bakanlığı taşra birimlerinde istihdam edilmek üzere KPSS puan sıralamasına göre 128 sözleşmeli personel alacaktır.",
    "il": "Çeşitli",
    "kontenjan": 128,
    "kadrolar": [],
@@ -1287,7 +1287,7 @@
    "kaynakUrl": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=iGQRatMn22IflllUFynmXxgV13aOmZTgYkUG7W08FJh0miJ9yn0I3d2O5KaVIZ%2fcoyiVO9nP9N1AsE3dhHLiLHnBCXWYsq4%2fLqaBufKTDhXxGFfAOIYMeylBsmYO9GIt",
    "iptal": false,
    "kaynak": "kamuilan.sbb.gov.tr",
-   "ozet": "Mersin Üniversitesi Rektörlüğü tarafından yayımlanan 03.12.2026 tarihli öğretim elemanı ilanının sınav takviminde düzeltme yapılmıştır.",
+   "ozet": "Mersin Üniversitesi Rektörlüğü tarafından 03.12.2026 tarihinde yayımlanan öğretim elemanı ilanının sınav takviminde düzeltme yapıldığına dair düzeltme ilanıdır.",
    "il": "Mersin",
    "kontenjan": null,
    "kadrolar": [],
@@ -2320,7 +2320,7 @@
    "kaynakUrl": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=3asHdOvm7TJc5AwaDsdQTi9v3C8ptqfuVJyMNQWI2OK2spsJeUxCBG%2fsq1XXviu8mVVyZAl972hvo8cNX3qi1r2Eqy0KNeC52bjtnFraa23tcfWSdq8KUnXjs%2fsgOgcr",
    "iptal": false,
    "kaynak": "kamuilan.sbb.gov.tr",
-   "ozet": "Munzur Üniversitesi Rektörlüğü tarafından 657 sayılı Kanunun 4/B maddesi kapsamında sözleşmeli personel alım ilanı yayımlanmıştır.",
+   "ozet": "Munzur Üniversitesi Rektörlüğü tarafından 657 sayılı Kanunun 4-B maddesi kapsamında sözleşmeli personel alım ilanı yayımlanmıştır ancak ilanın detayları ve kadro bilgileri metinde yer almamaktadır.",
    "il": "Tunceli",
    "kontenjan": 10,
    "kadrolar": [],
@@ -14777,102 +14777,6 @@
      "yasSiniri": null,
      "ekSartlar": [
       "En az (B) sınıfı sürücü belgesine sahip olmak"
-     ]
-    }
-   ],
-   "islendi": true
-  },
-  {
-   "id": "59172b4f0df8",
-   "kurum": "DİCLE KALKINMA AJANSI",
-   "baslik": "4  SÖZLEŞMELİ UZMAN PERSONEL ALACAK",
-   "yayin": "2026-11-14",
-   "baslangic": "2026-12-04",
-   "sonBasvuru": "2026-12-18",
-   "kaynakUrl": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=tyHra%2fz%2bh19fM3gmo1RS0iZ37WP6QsdWF1eeorzGc2urWHo%2bMat9faa6OShnu0ZB2FD6w19Kyz7tusZC%2fkCqQeDIOvKuzIjYak%2bZXPEkzofggk3tsNWaSXBIB0hT6r9B",
-   "iptal": false,
-   "kaynak": "kamuilan.sbb.gov.tr",
-   "ozet": "Dicle Kalkınma Ajansı, Mardin, Batman, Siirt ve Şırnak illerinde istihdam edilmek üzere 4 sözleşmeli uzman personel alacaktır.",
-   "il": "Çeşitli",
-   "kontenjan": 4,
-   "kadrolar": [
-    {
-     "ad": "Uzman Personel - İktisat, İşletme, Maliye, Siyaset Bilimi ve Kamu Yönetimi, Kamu Yönetimi, Çalışma Ekonomisi ve Endüstri",
-     "adet": null,
-     "egitim": [
-      "lisans",
-      "yukseklisans",
-      "doktora"
-     ],
-     "bolumler": [
-      "İktisat",
-      "İşletme",
-      "Maliye",
-      "Siyaset Bilimi ve Kamu Yönetimi",
-      "Kamu Yönetimi",
-      "Çalışma Ekonomisi ve Endüstri İlişkileri",
-      "Uluslararası İlişkiler"
-     ],
-     "kpss": [],
-     "kpssGerekli": true,
-     "minPuan": 80.0,
-     "yasSiniri": null,
-     "ekSartlar": [
-      "YDS veya e-YDS'den en az 70 puan veya eşdeğeri belge"
-     ]
-    },
-    {
-     "ad": "Uzman Personel - Hukuk",
-     "adet": null,
-     "egitim": [
-      "lisans",
-      "yukseklisans",
-      "doktora"
-     ],
-     "bolumler": [
-      "Hukuk"
-     ],
-     "kpss": [],
-     "kpssGerekli": true,
-     "minPuan": 80.0,
-     "yasSiniri": null,
-     "ekSartlar": [
-      "YDS veya e-YDS'den en az 70 puan veya eşdeğeri belge"
-     ]
-    },
-    {
-     "ad": "Uzman Personel - Mühendislik ve Fen Bilimleri",
-     "adet": null,
-     "egitim": [
-      "lisans",
-      "yukseklisans",
-      "doktora"
-     ],
-     "bolumler": [
-      "İstatistik",
-      "Matematik",
-      "Şehir ve Bölge Planlama",
-      "Bilgisayar Mühendisliği",
-      "Çevre Mühendisliği",
-      "Endüstri Mühendisliği",
-      "Elektrik Mühendisliği",
-      "Elektrik Elektronik Mühendisliği",
-      "İnşaat Mühendisliği",
-      "İşletme Mühendisliği",
-      "Makine Mühendisliği",
-      "Matematik Mühendisliği",
-      "Yazılım Mühendisliği"
-     ],
-     "kpss": [
-      "P1",
-      "P2",
-      "P3"
-     ],
-     "kpssGerekli": true,
-     "minPuan": 80.0,
-     "yasSiniri": null,
-     "ekSartlar": [
-      "YDS veya e-YDS'den en az 70 puan veya eşdeğeri belge"
      ]
     }
    ],
