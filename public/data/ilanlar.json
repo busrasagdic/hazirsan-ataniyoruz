@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-19T09:05+00:00",
+ "guncelleme": "2026-12-20T09:15+00:00",
  "kaynak": "https://kamuilan.sbb.gov.tr/",
  "gun": 30,
  "ilanlar": [
@@ -1287,7 +1287,7 @@
    "kaynakUrl": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=iGQRatMn22IflllUFynmXxgV13aOmZTgYkUG7W08FJh0miJ9yn0I3d2O5KaVIZ%2fcoyiVO9nP9N1AsE3dhHLiLHnBCXWYsq4%2fLqaBufKTDhXxGFfAOIYMeylBsmYO9GIt",
    "iptal": false,
    "kaynak": "kamuilan.sbb.gov.tr",
-   "ozet": "Mersin Üniversitesi Rektörlüğü tarafından 03.12.2026 tarihinde yayımlanan öğretim elemanı ilanının sınav takviminde düzeltme yapıldığına dair düzeltme ilanıdır.",
+   "ozet": "Mersin Üniversitesi tarafından yayımlanan öğretim elemanı ilanına ait sınav takviminde düzeltme yapıldığına dair ilandır.",
    "il": "Mersin",
    "kontenjan": null,
    "kadrolar": [],
@@ -2320,7 +2320,7 @@
    "kaynakUrl": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=3asHdOvm7TJc5AwaDsdQTi9v3C8ptqfuVJyMNQWI2OK2spsJeUxCBG%2fsq1XXviu8mVVyZAl972hvo8cNX3qi1r2Eqy0KNeC52bjtnFraa23tcfWSdq8KUnXjs%2fsgOgcr",
    "iptal": false,
    "kaynak": "kamuilan.sbb.gov.tr",
-   "ozet": "Munzur Üniversitesi Rektörlüğü tarafından 657 sayılı Kanun'un 4-B maddesi kapsamında sözleşmeli personel alım ilanı yayımlanmıştır.",
+   "ozet": "Munzur Üniversitesi Rektörlüğü tarafından 657 sayılı Kanunun 4-B maddesi kapsamında sözleşmeli personel alım ilanı yayımlanmıştır.",
    "il": "Tunceli",
    "kontenjan": 10,
    "kadrolar": [],
@@ -14694,52 +14694,6 @@
      "minPuan": 80.0,
      "yasSiniri": 35,
      "ekSartlar": []
-    }
-   ],
-   "islendi": true
-  },
-  {
-   "id": "9b5eb6aeba23",
-   "kurum": "SOSYAL GÜVENLİK KURUMU BAŞKANLIĞI",
-   "baslik": "50 MÜFETTİŞ YARDIMCISI ALACAK",
-   "yayin": "2026-11-19",
-   "baslangic": "2026-12-07",
-   "sonBasvuru": "2026-12-18",
-   "kaynakUrl": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=By5Lvg%2fyVrxTlh717rwQgU5c7GWKvjnv8IhK6Di5D4%2b%2bDpQgSDNVPkV9CcT1bFGaQBUxqmFGOXk9zM4EppRCTdEeQFctSu%2bkoEtcM573YAvN65zeqJJVK1KMxvCfF6uB",
-   "iptal": false,
-   "kaynak": "kamuilan.sbb.gov.tr",
-   "ozet": "Sosyal Güvenlik Kurumu Başkanlığı, 50 Müfettiş Yardımcısı alımı için giriş sınavı düzenlemektedir.",
-   "il": "Ankara",
-   "kontenjan": 50,
-   "kadrolar": [
-    {
-     "ad": "Müfettiş Yardımcısı",
-     "adet": 50,
-     "egitim": [
-      "lisans",
-      "yukseklisans",
-      "doktora"
-     ],
-     "bolumler": [
-      "hukuk",
-      "siyasal bilgiler",
-      "iktisat",
-      "işletme",
-      "iktisadî ve idarî bilimler",
-      "sosyal hizmetler",
-      "sağlık idaresi",
-      "sağlık yönetimi",
-      "aktüerya",
-      "bankacılık",
-      "sigortacılık"
-     ],
-     "kpss": [],
-     "kpssGerekli": true,
-     "minPuan": 80.0,
-     "yasSiniri": 35,
-     "ekSartlar": [
-      "Sağlık durumunun yurdun her yerinde görev yapmaya elverişli olması"
-     ]
     }
    ],
    "islendi": true
