@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-26T09:49+00:00",
+ "guncelleme": "2026-12-27T10:09+00:00",
  "kaynak": "https://kamuilan.sbb.gov.tr/",
  "gun": 30,
  "ilanlar": [
@@ -656,7 +656,7 @@
    "kaynakUrl": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=rr6ieh1njBTxr6o4sKYAm3F%2f9L7pHLZxtUgciyYoQguQ1WzsE8dLSc8HSITUvLX4HabUafW0qleu0vGi8LwM5YSjjWv1%2baia8%2b6dqYM0YKEOHMaA9OLmKlN6qDCIMOlE",
    "iptal": false,
    "kaynak": "kamuilan.sbb.gov.tr",
-   "ozet": "Tarım ve Orman Bakanlığı teşkilatında 657 sayılı Kanun'un 4/B maddesi kapsamında istihdam edilmek üzere toplam 128 sözleşmeli personel alımı yapılacaktır.",
+   "ozet": "Tarım ve Orman Bakanlığı teşkilatında 657 sayılı Kanun'un 4/B maddesi kapsamında istihdam edilmek üzere KPSS (B) grubu puan sıralaması esas alınarak toplam 128 sözleşmeli personel alınacaktır.",
    "il": "Çeşitli",
    "kontenjan": 128,
    "kadrolar": [],
@@ -2336,7 +2336,7 @@
    "kaynakUrl": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=3asHdOvm7TJc5AwaDsdQTi9v3C8ptqfuVJyMNQWI2OK2spsJeUxCBG%2fsq1XXviu8mVVyZAl972hvo8cNX3qi1r2Eqy0KNeC52bjtnFraa23tcfWSdq8KUnXjs%2fsgOgcr",
    "iptal": false,
    "kaynak": "kamuilan.sbb.gov.tr",
-   "ozet": "Munzur Üniversitesi Rektörlüğü tarafından 657 sayılı Kanunun 4-B maddesi kapsamında sözleşmeli personel alım ilanı yayımlanmıştır.",
+   "ozet": "Munzur Üniversitesi Rektörlüğü tarafından 657 sayılı Kanunun 4-B maddesi kapsamında sözleşmeli personel alımı yapılacağına dair ilan metnidir.",
    "il": "Tunceli",
    "kontenjan": 10,
    "kadrolar": [],
@@ -14263,42 +14263,6 @@
       "En az B sınıfı sürücü belgesine son başvuru tarihi itibarıyla 3 yıldır sahip olmak",
       "Görevini devamlı yapmasına engel olabilecek bir hastalığı olmamak",
       "7/24 saat esasına göre vardiyalı çalışmaya engel durumu olmamak"
-     ]
-    }
-   ],
-   "islendi": true
-  },
-  {
-   "id": "beb2f914c69c",
-   "kurum": "TÜRKİYE SU ENSTİTÜSÜ",
-   "baslik": "1  ALACAK",
-   "yayin": "2026-11-26",
-   "baslangic": "2026-11-26",
-   "sonBasvuru": "2026-12-25",
-   "kaynakUrl": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=mg%2bU2ZYw0ZnjREOfV4DahMEabnkmwWxKUw8ucao%2f4%2bMbOygzKrZmaDhGTlPkW8LVj3HTCAXe6eBodnyEm41QCxu%2f0hpsfNuB3%2bxy7irw3gxsQ2e0OVQziehi3sVcRADY",
-   "iptal": false,
-   "kaynak": "kamuilan.sbb.gov.tr",
-   "ozet": "Türkiye Su Enstitüsü, İstanbul'da istihdam edilmek üzere 1 Mühendis (Bilgisayar Mühendisi) alımı yapacaktır.",
-   "il": "İstanbul",
-   "kontenjan": 1,
-   "kadrolar": [
-    {
-     "ad": "Mühendis (Bilgisayar Mühendisi)",
-     "adet": 1,
-     "egitim": [
-      "lisans"
-     ],
-     "bolumler": [
-      "Bilgisayar Mühendisliği"
-     ],
-     "kpss": [
-      "P3"
-     ],
-     "kpssGerekli": true,
-     "minPuan": 70.0,
-     "yasSiniri": null,
-     "ekSartlar": [
-      "İngilizce dilinden YDS/e-YDS veya dengi sınavdan en az 60 puan almış olmak"
      ]
     }
    ],
