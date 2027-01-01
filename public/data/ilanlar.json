@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-31T10:42+00:00",
+ "guncelleme": "2027-01-01T10:57+00:00",
  "kaynak": "https://kamuilan.sbb.gov.tr/",
  "gun": 30,
  "ilanlar": [
@@ -656,7 +656,7 @@
    "kaynakUrl": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=rr6ieh1njBTxr6o4sKYAm3F%2f9L7pHLZxtUgciyYoQguQ1WzsE8dLSc8HSITUvLX4HabUafW0qleu0vGi8LwM5YSjjWv1%2baia8%2b6dqYM0YKEOHMaA9OLmKlN6qDCIMOlE",
    "iptal": false,
    "kaynak": "kamuilan.sbb.gov.tr",
-   "ozet": "Tarım ve Orman Bakanlığı taşra teşkilatına 657 sayılı Kanun'un 4/B maddesi kapsamında KPSS (B) grubu puan sıralaması esas alınarak toplam 128 sözleşmeli personel alınacaktır.",
+   "ozet": "Tarım ve Orman Bakanlığı taşra teşkilatına 657 sayılı Kanun'un 4/B maddesi kapsamında KPSS (B) grubu puan sıralaması esas alınarak toplam 128 sözleşmeli personel alımı yapılacaktır.",
    "il": "Çeşitli",
    "kontenjan": 128,
    "kadrolar": [],
@@ -2336,8 +2336,8 @@
    "kaynakUrl": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=3asHdOvm7TJc5AwaDsdQTi9v3C8ptqfuVJyMNQWI2OK2spsJeUxCBG%2fsq1XXviu8mVVyZAl972hvo8cNX3qi1r2Eqy0KNeC52bjtnFraa23tcfWSdq8KUnXjs%2fsgOgcr",
    "iptal": false,
    "kaynak": "kamuilan.sbb.gov.tr",
-   "ozet": "Munzur Üniversitesi Rektörlüğü tarafından 657 sayılı Kanunun 4/B maddesi kapsamında sözleşmeli personel alım ilanı yayımlanmıştır.",
-   "il": "Tunceli",
+   "ozet": "Munzur Üniversitesi Rektörlüğü, 657 sayılı Kanun'un 4/B maddesi kapsamında sözleşmeli personel alım ilanı yayımlamıştır.",
+   "il": "",
    "kontenjan": 10,
    "kadrolar": [],
    "islendi": false
@@ -9720,103 +9720,6 @@
      "yasSiniri": null,
      "ekSartlar": [
       "En az (B) sınıfı sürücü belgesine sahip olmak"
-     ]
-    }
-   ],
-   "islendi": true
-  },
-  {
-   "id": "a1a31630ee0e",
-   "kurum": "TÜRKİYE BİLİMLER AKADEMİSİ (TÜBA)",
-   "baslik": "5 SüREKLİ İŞÇİ ALACAK",
-   "yayin": "2026-12-01",
-   "baslangic": "2026-12-04",
-   "sonBasvuru": "2026-12-14",
-   "kaynakUrl": "https://kamuilan.sbb.gov.tr/ilanDetay.aspx?kod=7b2gg4vW9lAnY5tC7D73FCt1f92QU70ffRqeSTV5XgN%2fHGayTFNZhrucUU5QusgEIIahz50FTvJsfDT6LZMAH8KEflcHiA9X1vIlD2MjzCB1uAPuaC3wk7%2fzGMqG71S1",
-   "iptal": false,
-   "kaynak": "kamuilan.sbb.gov.tr",
-   "ozet": "Türkiye Bilimler Akademisi Başkanlığı (TÜBA), Ankara ve İstanbul'da istihdam edilmek üzere toplam 5 TÜBA Uzmanı alımı yapacağını ilan etmiştir.",
-   "il": "Çeşitli",
-   "kontenjan": 5,
-   "kadrolar": [
-    {
-     "ad": "TÜBA Uzmanı (Sosyal ve Beşerî Bilimler - Ankara)",
-     "adet": 2,
-     "egitim": [
-      "yukseklisans",
-      "doktora"
-     ],
-     "bolumler": [
-      "Sosyal ve beşerî bilimler ile ilgili alanlar"
-     ],
-     "kpss": [],
-     "kpssGerekli": false,
-     "minPuan": null,
-     "yasSiniri": 40,
-     "ekSartlar": [
-      "İngilizce YDS'den en az (C) seviyesi veya eşdeğer belge",
-      "Yüksek lisans mezunları için alanında en az 5 yıl tecrübe",
-      "Doktora derecesine sahip olmak veya tezli yüksek lisans sahibi olmak"
-     ]
-    },
-    {
-     "ad": "TÜBA Uzmanı (Mali Hizmetler - Ankara)",
-     "adet": 1,
-     "egitim": [
-      "yukseklisans",
-      "doktora"
-     ],
-     "bolumler": [
-      "İktisat",
-      "İşletme",
-      "Maliye",
-      "Kamu maliyesi",
-      "Finans",
-      "Bankacılık ve finans",
-      "Muhasebe ve finansal yönetim",
-      "Muhasebe ve denetim",
-      "Ekonometri",
-      "Aktüerya bilimleri",
-      "Sigortacılık",
-      "Uluslararası ticaret ve finansman",
-      "Çalışma ekonomisi ve endüstri ilişkileri",
-      "Mali hukuk/vergi hukuku",
-      "Kamu yönetimi (maliye ağırlıklı)",
-      "İşletme mühendisliği",
-      "Endüstri mühendisliği (finans/yöneylem ağırlıklı)",
-      "Yönetim bilişim sistemleri"
-     ],
-     "kpss": [],
-     "kpssGerekli": false,
-     "minPuan": null,
-     "yasSiniri": 40,
-     "ekSartlar": [
-      "İngilizce YDS'den en az (C) seviyesi veya eşdeğer belge",
-      "Yüksek lisans mezunları için alanında en az 5 yıl tecrübe",
-      "Doktora derecesine sahip olmak veya tezli yüksek lisans sahibi olmak"
-     ]
-    },
-    {
-     "ad": "TÜBA Uzmanı (İstanbul)",
-     "adet": 2,
-     "egitim": [
-      "yukseklisans",
-      "doktora"
-     ],
-     "bolumler": [
-      "Sosyal ve beşerî bilimler",
-      "Fen ve mühendislik bilimleri",
-      "Sağlık ve yaşam bilimleri ile ilgili alanlar"
-     ],
-     "kpss": [],
-     "kpssGerekli": false,
-     "minPuan": null,
-     "yasSiniri": 40,
-     "ekSartlar": [
-      "İngilizce YDS'den en az (C) seviyesi veya eşdeğer belge",
-      "Yüksek lisans mezunları için alanında en az 5 yıl tecrübe",
-      "İstanbul'daki çalışma ofislerinde görev yapmayı kabul etmek",
-      "Doktora derecesine sahip olmak veya tezli yüksek lisans sahibi olmak"
      ]
     }
    ],
